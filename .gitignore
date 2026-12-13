@@ -1,0 +1,29 @@
+# dependências
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# chaves: NUNCA sobem pro GitHub
+.env
+.env*.local
+
+# bot (Python)
+__pycache__/
+*.pyc
+.venv/
+
+# sistema
+.DS_Store
+Thumbs.db
+.vercel
+
+# prints do teste A/B
+ab/*.png
+ab/**/*.png
+
+# configuração local do Claude
+.claude/

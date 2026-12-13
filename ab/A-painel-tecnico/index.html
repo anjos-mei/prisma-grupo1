@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visão da rede · Prisma (A: Painel técnico)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Estilo: Painel técnico (Neo-Swiss frio).
+   Paleta: a Prisma não tem marca definida; o nome vem do prisma que separa a luz.
+   Base fria de vidro (grafite-azulado sobre branco gelo) e UM acento cobalto, a faixa azul do espectro. */
+:root{
+  --font-text:"IBM Plex Sans",system-ui,sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --bg:oklch(98.2% .004 255); --ink:oklch(23% .03 260); --accent:oklch(48% .19 262); --accent-ink:oklch(98% .01 262);
+  --surface-1:oklch(96% .006 255); --surface-2:oklch(93.5% .008 255);
+  --text-1:var(--ink); --text-2:oklch(42% .025 260); --text-3:oklch(52% .02 260);
+  --border:oklch(23% .03 260 / .12);
+  --ok:oklch(50% .11 155); --warn:oklch(52% .11 70); --danger:oklch(50% .16 28);
+  --radius:4px;
+}
+*{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 14px/1.5 var(--font-text);color:var(--text-1);background:var(--bg);min-height:100dvh}
+a{color:inherit;text-decoration:none}
+.ic{width:16px;height:16px;flex:none}.ic-p{width:12px;height:12px;flex:none}
+.casca{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
+.lateral{border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100dvh}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;padding:8px 12px 24px}
+.logo-marca{width:22px;height:22px;color:var(--ink)}
+.logo small{display:block;font-weight:400;font-size:12px;color:var(--text-2)}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--radius);color:var(--text-2)}
+.nav a:hover{background:var(--surface-1)}
+.nav a[aria-current]{background:var(--surface-2);color:var(--text-1);font-weight:500}
+.nav a[aria-current] .ic{color:var(--accent)}
+.conta{margin-top:auto;border-top:1px solid var(--border);padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.conta b{font-weight:500;display:block}.conta span{font-size:12px;color:var(--text-2)}
+.btn-icone{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:var(--radius);color:var(--text-2)}
+.btn-icone:hover{background:var(--surface-1);color:var(--text-1)}
+main{padding:24px 32px 48px;min-width:0}
+.aviso{font-size:12px;color:var(--text-2);background:var(--surface-1);padding:8px 12px;border-radius:var(--radius);margin:0 0 24px}
+.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.2;font-weight:600;margin:0}
+.sub{color:var(--text-2);margin:4px 0 0}
+.sync{display:inline-flex;align-items:center;gap:8px;color:var(--text-2);font-size:13px}
+.resumo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:48px;margin-top:32px;align-items:start}
+.rot{font-size:13px;font-weight:500;color:var(--text-2);margin:0}
+.metrica{font-size:64px;line-height:1;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;margin:8px 0 8px}
+.metrica-sub{margin:0;color:var(--text-2)} .metrica-sub b{color:var(--text-1);font-weight:500}
+.numeros{display:flex;gap:32px;margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--border)}
+.numeros div{display:flex;flex-direction:column}
+.numeros dt{font-size:12px;color:var(--text-2);order:2}.numeros dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.faixa{width:100%;max-width:560px;height:auto;margin-top:24px;display:block}
+.faixa .pt{fill:var(--ink);fill-opacity:.35}.faixa .pt-abaixo{fill:var(--danger)}
+.faixa-padrao{stroke:var(--text-3);stroke-dasharray:3 3}.faixa-rot,.tick{font:11px var(--font-text);fill:var(--text-2)}.tick{text-anchor:middle}
+.acao h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.acao p{margin:0 0 8px;color:var(--text-2);font-size:13px}
+.acao ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.acao li a{display:grid;gap:2px;padding:12px 0;border-bottom:1px solid var(--border)}
+.acao li a:hover{background:var(--surface-1)}
+.ac-topo{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+.ac-nota{font-variant-numeric:tabular-nums;color:var(--danger);font-weight:600}
+.ac-motivo{color:var(--text-2);font-size:13px}.ac-quem{font-size:13px}
+.id{font-family:var(--font-mono);font-size:12px;color:var(--text-2);margin-right:4px}
+.ranking{margin-top:48px}
+.ranking-topo{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.ranking h2{font-size:16px;font-weight:600;margin:0}
+.ranking-topo p{margin:0;color:var(--text-2);font-size:13px}
+.tabela{margin-top:12px;border:1px solid var(--border);border-radius:var(--radius);max-height:none}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:500;font-size:12px;color:var(--text-2);padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:0 12px;height:44px;border-bottom:1px solid var(--border);white-space:nowrap}
+tr:last-child td{border-bottom:0} tbody tr:hover{background:var(--surface-1)}
+td a{font-weight:500} td a:hover{text-decoration:underline;text-underline-offset:3px}
+.num{text-align:right;font-variant-numeric:tabular-nums} th.num{text-align:right}
+.pos{color:var(--text-3);width:40px}.nota{font-weight:600}
+.delta{display:inline-flex;align-items:center;gap:2px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.spark-td{width:112px}.spark{display:block}
+.spark-linha{fill:none;stroke:var(--text-2);stroke-width:1.5}.spark-ponto{fill:var(--ink)}.spark-padrao{stroke:var(--border);stroke-dasharray:2 2}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.st[data-st=ok] .ic{color:var(--ok)}.st[data-st=abaixo] .ic{color:var(--danger)}.st[data-st=sem] .ic{color:var(--warn)}
+.lista-cel,.nav-cel{display:none}
+@media (max-width:860px){
+  .casca{display:block}.lateral{display:none}
+  main{padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
+  .topo-cel{display:flex;align-items:center;justify-content:space-between;margin:0 0 16px}
+  .resumo{grid-template-columns:1fr;gap:32px;margin-top:24px}
+  .metrica{font-size:56px}.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .ranking-topo{flex-direction:column;gap:4px}
+  .tabela{display:none}.lista-cel{display:block;list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--border)}
+  .lista-cel a{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--border);min-height:64px}
+  .li-nome{font-weight:500}.li-nota{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+  .li-sub{font-size:13px;color:var(--text-2)}
+  .nav-cel{display:flex;position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+  .nav-cel a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;font-size:12px;color:var(--text-2)}
+  .nav-cel a[aria-current]{color:var(--text-1);font-weight:500}.nav-cel a[aria-current] .ic{color:var(--accent)}
+}
+@media (min-width:861px){.topo-cel{display:none}}
+</style></head>
+<body>
+<div class="casca">
+  <aside class="lateral" aria-label="Navegação">
+    <div class="logo"><svg class="logo-marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 2 20.5h10Z" fill="currentColor"/><path d="M12 2.5 22 20.5H12Z" fill="currentColor" opacity=".5"/></svg><span>Prisma<small>Rede Grão Dourado</small></span></div>
+    <nav class="nav" aria-label="Principal">
+      <a href="#" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>Visão da rede</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Central de auditorias</a>
+    </nav>
+    <div class="conta"><div><b>Equipe Prisma</b><span>vê as 32 lojas</span></div><a class="btn-icone" href="#" aria-label="Sair"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></a></div>
+  </aside>
+  <main>
+    <div class="topo-cel"><div class="logo" style="padding:0"><svg class="logo-marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 2 20.5h10Z" fill="currentColor"/><path d="M12 2.5 22 20.5H12Z" fill="currentColor" opacity=".5"/></svg><span>Prisma</span></div><a class="btn-icone" href="#" aria-label="Sair"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></a></div>
+    <p class="aviso">Modo demonstração: dados do material da Prisma (jun. a nov. de 2026). O banco ainda não está ligado.</p>
+    <div class="topo">
+      <div><h1>Visão da rede</h1><p class="sub">Rede Grão Dourado, 32 lojas. Notas de auditoria de junho a novembro de 2026.</p></div>
+      <span class="sync"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Drive: o bot ainda não gravou no banco</span>
+    </div>
+    <section class="resumo">
+      <div>
+        <p class="rot">Nota média da rede em novembro</p>
+        <p class="metrica">7,7</p>
+        <p class="metrica-sub"><b>Igual a outubro.</b> 31 de 32 lojas auditadas; a GD-031 está em reforma.</p>
+        <dl class="numeros">
+          <div><dt>abaixo do padrão 7,0</dt><dd>8</dd></div>
+          <div><dt>caíram desde out.</dt><dd>14</dd></div>
+          <div><dt>subiram desde out.</dt><dd>15</dd></div>
+        </dl>
+        <svg class="faixa" viewBox="0 0 560 112" role="img" aria-label="Distribuição das 31 notas de novembro, de 5,3 a 10,0"><line x1="272" x2="272" y1="16" y2="94" class="faixa-padrao"/><text x="268" y="12" class="faixa-rot" text-anchor="end">abaixo do padrão</text><text x="276" y="12" class="faixa-rot">padrão 7,0</text><circle cx="548.0" cy="86.0" r="5" class="pt"><title>GD-014 Freguesia: 10,0</title></circle><circle cx="512.3" cy="86.0" r="5" class="pt"><title>GD-010 Méier: 9,7</title></circle><circle cx="512.3" cy="75.0" r="5" class="pt"><title>GD-015 Centro: 9,6</title></circle><circle cx="494.4" cy="86.0" r="5" class="pt"><title>GD-002 Ipanema: 9,5</title></circle><circle cx="494.4" cy="75.0" r="5" class="pt"><title>GD-029 Madureira: 9,5</title></circle><circle cx="494.4" cy="64.0" r="5" class="pt"><title>GD-008 Vila Isabel: 9,4</title></circle><circle cx="476.5" cy="86.0" r="5" class="pt"><title>GD-009 Grajaú: 9,3</title></circle><circle cx="458.7" cy="86.0" r="5" class="pt"><title>GD-005 Flamengo: 9,1</title></circle><circle cx="422.9" cy="86.0" r="5" class="pt"><title>GD-011 Barra da Tijuca: 8,7</title></circle><circle cx="405.1" cy="86.0" r="5" class="pt"><title>GD-017 Gávea: 8,5</title></circle><circle cx="387.2" cy="86.0" r="5" class="pt"><title>GD-016 Lapa: 8,2</title></circle><circle cx="369.3" cy="86.0" r="5" class="pt"><title>GD-024 Maracanã: 8,0</title></circle><circle cx="333.6" cy="86.0" r="5" class="pt"><title>GD-018 Jardim Botânico: 7,7</title></circle><circle cx="333.6" cy="75.0" r="5" class="pt"><title>GD-006 Laranjeiras: 7,7</title></circle><circle cx="333.6" cy="64.0" r="5" class="pt"><title>GD-022 Catete: 7,6</title></circle><circle cx="333.6" cy="53.0" r="5" class="pt"><title>GD-019 Humaitá: 7,6</title></circle><circle cx="315.7" cy="86.0" r="5" class="pt"><title>GD-001 Copacabana: 7,5</title></circle><circle cx="315.7" cy="75.0" r="5" class="pt"><title>GD-027 Itaipu (Niterói): 7,4</title></circle><circle cx="297.9" cy="86.0" r="5" class="pt"><title>GD-003 Leblon: 7,3</title></circle><circle cx="297.9" cy="75.0" r="5" class="pt"><title>GD-032 São Conrado: 7,3</title></circle><circle cx="297.9" cy="64.0" r="5" class="pt"><title>GD-028 Campo Grande: 7,2</title></circle><circle cx="280.0" cy="86.0" r="5" class="pt"><title>GD-004 Botafogo: 7,1</title></circle><circle cx="280.0" cy="75.0" r="5" class="pt"><title>GD-030 Penha: 7,0</title></circle><circle cx="262.1" cy="86.0" r="5" class="pt-abaixo"><title>GD-012 Recreio: 6,9</title></circle><circle cx="262.1" cy="75.0" r="5" class="pt-abaixo"><title>GD-026 Santa Rosa (Niterói): 6,8</title></circle><circle cx="244.3" cy="86.0" r="5" class="pt-abaixo"><title>GD-007 Tijuca: 6,7</title></circle><circle cx="208.5" cy="86.0" r="5" class="pt-abaixo"><title>GD-020 Urca: 6,3</title></circle><circle cx="208.5" cy="75.0" r="5" class="pt-abaixo"><title>GD-025 Icaraí (Niterói): 6,2</title></circle><circle cx="137.1" cy="86.0" r="5" class="pt-abaixo"><title>GD-013 Jacarepaguá: 5,4</title></circle><circle cx="137.1" cy="75.0" r="5" class="pt-abaixo"><title>GD-023 Glória: 5,4</title></circle><circle cx="119.2" cy="86.0" r="5" class="pt-abaixo"><title>GD-021 Leme: 5,3</title></circle><text x="12" y="110" class="tick">4</text><text x="101.33333333333333" y="110" class="tick">5</text><text x="190.66666666666666" y="110" class="tick">6</text><text x="280" y="110" class="tick">7</text><text x="369.3333333333333" y="110" class="tick">8</text><text x="458.6666666666667" y="110" class="tick">9</text><text x="548" y="110" class="tick">10</text></svg>
+      </div>
+      <aside class="acao" aria-labelledby="t-acao">
+        <h2 id="t-acao">Precisa de ação: 8 lojas abaixo de 7,0</h2>
+        <p>Pedir plano de ação ao franqueado. Da pior para a melhor nota.</p>
+        <ul><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-021</span> Leme</span><span class="ac-nota">5,3</span></span>
+  <span class="ac-motivo">Henrique Lopes; caiu 4 meses seguidos</span>
+</a></li><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-013</span> Jacarepaguá</span><span class="ac-nota">5,4</span></span>
+  <span class="ac-motivo">Paulo Viana; abaixo do padrão há 6 meses</span>
+</a></li><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-023</span> Glória</span><span class="ac-nota">5,4</span></span>
+  <span class="ac-motivo">Nicolas Barros; abaixo do padrão há 6 meses</span>
+</a></li><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-025</span> Icaraí (Niterói)</span><span class="ac-nota">6,2</span></span>
+  <span class="ac-motivo">Isabela Moura; abaixo do padrão há 4 meses</span>
+</a></li><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-020</span> Urca</span><span class="ac-nota">6,3</span></span>
+  <span class="ac-motivo">Gabriela Neves; abaixo do padrão há 6 meses</span>
+</a></li><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-007</span> Tijuca</span><span class="ac-nota">6,7</span></span>
+  <span class="ac-motivo">Camila Duarte; Atendimento 5,6; abaixo do padrão há 4 meses</span>
+</a></li><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-026</span> Santa Rosa (Niterói)</span><span class="ac-nota">6,8</span></span>
+  <span class="ac-motivo">Henrique Lopes; caiu 2 meses seguidos</span>
+</a></li><li><a href="#">
+  <span class="ac-topo"><span class="ac-nome"><span class="id">GD-012</span> Recreio</span><span class="ac-nota">6,9</span></span>
+  <span class="ac-motivo">Elisa Prado; Gestão de estoque 6,2; subiu 0,2 desde out.</span>
+</a></li></ul>
+      </aside>
+    </section>
+    <section class="ranking" aria-labelledby="t-rank">
+      <div class="ranking-topo"><h2 id="t-rank">Ranking de novembro</h2><p>Da maior para a menor nota. Clique na loja para ver o histórico.</p></div>
+      <div class="tabela"><table>
+        <thead><tr><th class="num">#</th><th>Loja</th><th>Franqueado</th><th>Consultor</th><th class="num">Nota nov.</th><th class="num">vs out.</th><th>jun. a nov.</th><th>Situação</th></tr></thead>
+        <tbody>
+<tr>
+  <td class="num pos">1</td>
+  <td><a href="#"><span class="id">GD-014</span> Freguesia</a></td>
+  <td>Camila Duarte</td>
+  <td>Marcos Lima</td>
+  <td class="num nota">10,0</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,3</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 9,3, jul. 9,5, ago. 9,7, set. 9,5, out. 9,7, nov. 10,0"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,4.8 20.4,4.0 38.8,3.2 57.2,4.0 75.6,3.2 94.0,2.0" class="spark-linha"/><circle cx="94" cy="2" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">2</td>
+  <td><a href="#"><span class="id">GD-010</span> Méier</a></td>
+  <td>Diego Fontes</td>
+  <td>Pedro Araújo</td>
+  <td class="num nota">9,7</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,4, jul. 8,5, ago. 8,9, set. 9,3, out. 9,2, nov. 9,7"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,8.4 20.4,8.0 38.8,6.4 57.2,4.8 75.6,5.2 94.0,3.2" class="spark-linha"/><circle cx="94" cy="3.200000000000003" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">3</td>
+  <td><a href="#"><span class="id">GD-015</span> Centro</a></td>
+  <td>Leonardo Rocha</td>
+  <td>Juliana Sá</td>
+  <td class="num nota">9,6</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,1</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,4, jul. 8,6, ago. 8,8, set. 9,3, out. 9,5, nov. 9,6"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,8.4 20.4,7.6 38.8,6.8 57.2,4.8 75.6,4.0 94.0,3.6" class="spark-linha"/><circle cx="94" cy="3.6000000000000014" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">4</td>
+  <td><a href="#"><span class="id">GD-002</span> Ipanema</a></td>
+  <td>Elisa Prado</td>
+  <td>Marcos Lima</td>
+  <td class="num nota">9,5</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,5, jul. 8,5, ago. 8,2, set. 8,4, out. 9,0, nov. 9,5"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,8.0 20.4,8.0 38.8,9.2 57.2,8.4 75.6,6.0 94.0,4.0" class="spark-linha"/><circle cx="94" cy="4" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">5</td>
+  <td><a href="#"><span class="id">GD-029</span> Madureira</a></td>
+  <td>Ana Ribeiro</td>
+  <td>Lúcia Fernandes</td>
+  <td class="num nota">9,5</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,4</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 9,6, jul. 9,7, ago. 9,7, set. 9,8, out. 9,9, nov. 9,5"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,3.6 20.4,3.2 38.8,3.2 57.2,2.8 75.6,2.4 94.0,4.0" class="spark-linha"/><circle cx="94" cy="4" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">6</td>
+  <td><a href="#"><span class="id">GD-008</span> Vila Isabel</a></td>
+  <td>Bruno Matos</td>
+  <td>Marcos Lima</td>
+  <td class="num nota">9,4</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,2</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,9, jul. 8,8, ago. 8,6, set. 8,7, out. 9,2, nov. 9,4"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,6.4 20.4,6.8 38.8,7.6 57.2,7.2 75.6,5.2 94.0,4.4" class="spark-linha"/><circle cx="94" cy="4.399999999999999" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">7</td>
+  <td><a href="#"><span class="id">GD-009</span> Grajaú</a></td>
+  <td>Marina Costa</td>
+  <td>Juliana Sá</td>
+  <td class="num nota">9,3</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,1</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,6, jul. 8,2, ago. 8,5, set. 8,9, out. 9,4, nov. 9,3"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,7.6 20.4,9.2 38.8,8.0 57.2,6.4 75.6,4.4 94.0,4.8" class="spark-linha"/><circle cx="94" cy="4.799999999999997" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">8</td>
+  <td><a href="#"><span class="id">GD-005</span> Flamengo</a></td>
+  <td>Henrique Lopes</td>
+  <td>Lúcia Fernandes</td>
+  <td class="num nota">9,1</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,6</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,5, jul. 7,6, ago. 8,1, set. 8,1, out. 8,5, nov. 9,1"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,12.0 20.4,11.6 38.8,9.6 57.2,9.6 75.6,8.0 94.0,5.6" class="spark-linha"/><circle cx="94" cy="5.600000000000001" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">9</td>
+  <td><a href="#"><span class="id">GD-011</span> Barra da Tijuca</a></td>
+  <td>Camila Duarte</td>
+  <td>Lúcia Fernandes</td>
+  <td class="num nota">8,7</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,2</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,1, jul. 8,0, ago. 8,5, set. 9,0, out. 8,9, nov. 8,7"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,9.6 20.4,10.0 38.8,8.0 57.2,6.0 75.6,6.4 94.0,7.2" class="spark-linha"/><circle cx="94" cy="7.200000000000003" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">10</td>
+  <td><a href="#"><span class="id">GD-017</span> Gávea</a></td>
+  <td>Bruno Matos</td>
+  <td>Lúcia Fernandes</td>
+  <td class="num nota">8,5</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,6, jul. 7,1, ago. 7,5, set. 7,5, out. 8,0, nov. 8,5"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,15.6 20.4,13.6 38.8,12.0 57.2,12.0 75.6,10.0 94.0,8.0" class="spark-linha"/><circle cx="94" cy="8" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">11</td>
+  <td><a href="#"><span class="id">GD-016</span> Lapa</a></td>
+  <td>Felipe Andrade</td>
+  <td>Pedro Araújo</td>
+  <td class="num nota">8,2</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,2</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,9, jul. 8,4, ago. 7,9, set. 8,0, out. 8,0, nov. 8,2"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,10.4 20.4,8.4 38.8,10.4 57.2,10.0 75.6,10.0 94.0,9.2" class="spark-linha"/><circle cx="94" cy="9.200000000000003" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">12</td>
+  <td><a href="#"><span class="id">GD-024</span> Maracanã</a></td>
+  <td>Tiago Mendes</td>
+  <td>André Pires</td>
+  <td class="num nota">8,0</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,3, jul. 8,4, ago. 8,7, set. 8,7, out. 8,5, nov. 8,0"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,8.8 20.4,8.4 38.8,7.2 57.2,7.2 75.6,8.0 94.0,10.0" class="spark-linha"/><circle cx="94" cy="10" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">13</td>
+  <td><a href="#"><span class="id">GD-018</span> Jardim Botânico</a></td>
+  <td>Isabela Moura</td>
+  <td>André Pires</td>
+  <td class="num nota">7,7</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,4</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,2, jul. 7,9, ago. 8,0, set. 8,3, out. 8,1, nov. 7,7"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,9.2 20.4,10.4 38.8,10.0 57.2,8.8 75.6,9.6 94.0,11.2" class="spark-linha"/><circle cx="94" cy="11.2" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">14</td>
+  <td><a href="#"><span class="id">GD-006</span> Laranjeiras</a></td>
+  <td>João Teixeira</td>
+  <td>André Pires</td>
+  <td class="num nota">7,7</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,8, jul. 7,9, ago. 7,7, set. 7,7, out. 8,2, nov. 7,7"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,10.8 20.4,10.4 38.8,11.2 57.2,11.2 75.6,9.2 94.0,11.2" class="spark-linha"/><circle cx="94" cy="11.2" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">15</td>
+  <td><a href="#"><span class="id">GD-022</span> Catete</a></td>
+  <td>Nicolas Barros</td>
+  <td>Pedro Araújo</td>
+  <td class="num nota">7,6</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,7, jul. 6,7, ago. 6,3, set. 6,5, out. 7,1, nov. 7,6"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,15.2 20.4,15.2 38.8,16.8 57.2,16.0 75.6,13.6 94.0,11.6" class="spark-linha"/><circle cx="94" cy="11.600000000000001" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">16</td>
+  <td><a href="#"><span class="id">GD-019</span> Humaitá</a></td>
+  <td>Diego Fontes</td>
+  <td>Rita Campos</td>
+  <td class="num nota">7,6</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,3</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,3, jul. 7,2, ago. 7,5, set. 7,4, out. 7,3, nov. 7,6"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,12.8 20.4,13.2 38.8,12.0 57.2,12.4 75.6,12.8 94.0,11.6" class="spark-linha"/><circle cx="94" cy="11.600000000000001" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">17</td>
+  <td><a href="#"><span class="id">GD-001</span> Copacabana</a></td>
+  <td>Ana Ribeiro</td>
+  <td>Rita Campos</td>
+  <td class="num nota">7,5</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,5, jul. 7,9, ago. 8,0, set. 8,5, out. 8,0, nov. 7,5"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,12.0 20.4,10.4 38.8,10.0 57.2,8.0 75.6,10.0 94.0,12.0" class="spark-linha"/><circle cx="94" cy="12" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">18</td>
+  <td><a href="#"><span class="id">GD-027</span> Itaipu (Niterói)</a></td>
+  <td>Gabriela Neves</td>
+  <td>Juliana Sá</td>
+  <td class="num nota">7,4</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 8,8, jul. 9,0, ago. 8,8, set. 8,5, out. 7,9, nov. 7,4"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,6.8 20.4,6.0 38.8,6.8 57.2,8.0 75.6,10.4 94.0,12.4" class="spark-linha"/><circle cx="94" cy="12.399999999999999" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">19</td>
+  <td><a href="#"><span class="id">GD-003</span> Leblon</a></td>
+  <td>Diego Fontes</td>
+  <td>Juliana Sá</td>
+  <td class="num nota">7,3</td>
+  <td class="num"><span class="delta">0,0</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,8, jul. 7,0, ago. 7,5, set. 7,2, out. 7,3, nov. 7,3"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,14.8 20.4,14.0 38.8,12.0 57.2,13.2 75.6,12.8 94.0,12.8" class="spark-linha"/><circle cx="94" cy="12.8" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">20</td>
+  <td><a href="#"><span class="id">GD-032</span> São Conrado</a></td>
+  <td>Olívia Santana</td>
+  <td>Marcos Lima</td>
+  <td class="num nota">7,3</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,4</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,9, jul. 8,0, ago. 8,6, set. 8,0, out. 7,7, nov. 7,3"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,10.4 20.4,10.0 38.8,7.6 57.2,10.0 75.6,11.2 94.0,12.8" class="spark-linha"/><circle cx="94" cy="12.8" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">21</td>
+  <td><a href="#"><span class="id">GD-028</span> Campo Grande</a></td>
+  <td>Tiago Mendes</td>
+  <td>Pedro Araújo</td>
+  <td class="num nota">7,2</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,4</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,6, jul. 7,6, ago. 8,1, set. 8,1, out. 7,6, nov. 7,2"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,11.6 20.4,11.6 38.8,9.6 57.2,9.6 75.6,11.6 94.0,13.2" class="spark-linha"/><circle cx="94" cy="13.2" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">22</td>
+  <td><a href="#"><span class="id">GD-004</span> Botafogo</a></td>
+  <td>Karina Alves</td>
+  <td>Pedro Araújo</td>
+  <td class="num nota">7,1</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,4</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,5, jul. 7,0, ago. 7,6, set. 7,8, out. 7,5, nov. 7,1"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,16.0 20.4,14.0 38.8,11.6 57.2,10.8 75.6,12.0 94.0,13.6" class="spark-linha"/><circle cx="94" cy="13.600000000000001" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr>
+  <td class="num pos">23</td>
+  <td><a href="#"><span class="id">GD-030</span> Penha</a></td>
+  <td>Ana Ribeiro</td>
+  <td>André Pires</td>
+  <td class="num nota">7,0</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,2</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,8, jul. 7,7, ago. 7,4, set. 7,2, out. 6,8, nov. 7,0"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,10.8 20.4,11.2 38.8,12.4 57.2,13.2 75.6,14.8 94.0,14.0" class="spark-linha"/><circle cx="94" cy="14" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">24</td>
+  <td><a href="#"><span class="id">GD-012</span> Recreio</a></td>
+  <td>Elisa Prado</td>
+  <td>André Pires</td>
+  <td class="num nota">6,9</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,2</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,2, jul. 7,2, ago. 7,6, set. 7,3, out. 6,7, nov. 6,9"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,13.2 20.4,13.2 38.8,11.6 57.2,12.8 75.6,15.2 94.0,14.4" class="spark-linha"/><circle cx="94" cy="14.399999999999999" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">25</td>
+  <td><a href="#"><span class="id">GD-026</span> Santa Rosa (Niterói)</a></td>
+  <td>Henrique Lopes</td>
+  <td>Marcos Lima</td>
+  <td class="num nota">6,8</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,2, jul. 7,0, ago. 7,1, set. 7,4, out. 7,3, nov. 6,8"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,13.2 20.4,14.0 38.8,13.6 57.2,12.4 75.6,12.8 94.0,14.8" class="spark-linha"/><circle cx="94" cy="14.8" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">26</td>
+  <td><a href="#"><span class="id">GD-007</span> Tijuca</a></td>
+  <td>Camila Duarte</td>
+  <td>Rita Campos</td>
+  <td class="num nota">6,7</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,0, jul. 7,0, ago. 6,7, set. 6,4, out. 6,2, nov. 6,7"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,14.0 20.4,14.0 38.8,15.2 57.2,16.4 75.6,17.2 94.0,15.2" class="spark-linha"/><circle cx="94" cy="15.2" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">27</td>
+  <td><a href="#"><span class="id">GD-020</span> Urca</a></td>
+  <td>Gabriela Neves</td>
+  <td>Marcos Lima</td>
+  <td class="num nota">6,3</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,4</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,2, jul. 6,5, ago. 6,5, set. 6,5, out. 6,7, nov. 6,3"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,17.2 20.4,16.0 38.8,16.0 57.2,16.0 75.6,15.2 94.0,16.8" class="spark-linha"/><circle cx="94" cy="16.8" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">28</td>
+  <td><a href="#"><span class="id">GD-025</span> Icaraí (Niterói)</a></td>
+  <td>Isabela Moura</td>
+  <td>Rita Campos</td>
+  <td class="num nota">6,2</td>
+  <td class="num"><span class="delta">0,0</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 7,4, jul. 7,1, ago. 6,8, set. 6,6, out. 6,2, nov. 6,2"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,12.4 20.4,13.6 38.8,14.8 57.2,15.6 75.6,17.2 94.0,17.2" class="spark-linha"/><circle cx="94" cy="17.2" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">29</td>
+  <td><a href="#"><span class="id">GD-013</span> Jacarepaguá</a></td>
+  <td>Paulo Viana</td>
+  <td>Rita Campos</td>
+  <td class="num nota">5,4</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,5</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,0, jul. 6,1, ago. 5,9, set. 5,4, out. 4,9, nov. 5,4"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,18.0 20.4,17.6 38.8,18.4 57.2,20.4 75.6,22.4 94.0,20.4" class="spark-linha"/><circle cx="94" cy="20.4" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">30</td>
+  <td><a href="#"><span class="id">GD-023</span> Glória</a></td>
+  <td>Nicolas Barros</td>
+  <td>Lúcia Fernandes</td>
+  <td class="num nota">5,4</td>
+  <td class="num"><span class="delta" data-d="sobe"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>+0,4</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,4, jul. 6,2, ago. 5,7, set. 5,5, out. 5,0, nov. 5,4"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,16.4 20.4,17.2 38.8,19.2 57.2,20.0 75.6,22.0 94.0,20.4" class="spark-linha"/><circle cx="94" cy="20.4" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr data-abaixo>
+  <td class="num pos">31</td>
+  <td><a href="#"><span class="id">GD-021</span> Leme</a></td>
+  <td>Henrique Lopes</td>
+  <td>Juliana Sá</td>
+  <td class="num nota">5,3</td>
+  <td class="num"><span class="delta" data-d="desce"><svg class="ic-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>-0,6</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,9, jul. 7,4, ago. 6,9, set. 6,4, out. 5,9, nov. 5,3"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,14.4 20.4,12.4 38.8,14.4 57.2,16.4 75.6,18.4 94.0,20.8" class="spark-linha"/><circle cx="94" cy="20.8" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></td>
+</tr>
+<tr>
+  <td class="num pos"></td>
+  <td><a href="#"><span class="id">GD-031</span> Ilha do Governador</a></td>
+  <td>Renata Freitas</td>
+  <td>Rita Campos</td>
+  <td class="num nota"></td>
+  <td class="num"><span class="delta">sem comparação</span></td>
+  <td class="spark-td"><svg class="spark" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="Notas: jun. 6,5, jul. 6,1, ago. 6,4, set. 6,4"><line x1="0" x2="96" y1="14" y2="14" class="spark-padrao"/><polyline points="2.0,16.0 32.7,17.6 63.3,16.4 94.0,16.4" class="spark-linha"/><circle cx="94" cy="16.4" r="2.25" class="spark-ponto"/></svg></td>
+  <td><span class="st" data-st="sem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Em reforma, última em set.</span></td>
+</tr>
+        </tbody>
+      </table></div>
+      <ul class="lista-cel"><li><a href="#"><span class="li-nome"><span class="id">GD-014</span> Freguesia</span><span class="li-nota">10,0</span><span class="li-sub">Camila Duarte</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-010</span> Méier</span><span class="li-nota">9,7</span><span class="li-sub">Diego Fontes</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-015</span> Centro</span><span class="li-nota">9,6</span><span class="li-sub">Leonardo Rocha</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-002</span> Ipanema</span><span class="li-nota">9,5</span><span class="li-sub">Elisa Prado</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-029</span> Madureira</span><span class="li-nota">9,5</span><span class="li-sub">Ana Ribeiro</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-008</span> Vila Isabel</span><span class="li-nota">9,4</span><span class="li-sub">Bruno Matos</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-009</span> Grajaú</span><span class="li-nota">9,3</span><span class="li-sub">Marina Costa</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-005</span> Flamengo</span><span class="li-nota">9,1</span><span class="li-sub">Henrique Lopes</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-011</span> Barra da Tijuca</span><span class="li-nota">8,7</span><span class="li-sub">Camila Duarte</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-017</span> Gávea</span><span class="li-nota">8,5</span><span class="li-sub">Bruno Matos</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-016</span> Lapa</span><span class="li-nota">8,2</span><span class="li-sub">Felipe Andrade</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-024</span> Maracanã</span><span class="li-nota">8,0</span><span class="li-sub">Tiago Mendes</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-018</span> Jardim Botânico</span><span class="li-nota">7,7</span><span class="li-sub">Isabela Moura</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-006</span> Laranjeiras</span><span class="li-nota">7,7</span><span class="li-sub">João Teixeira</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-022</span> Catete</span><span class="li-nota">7,6</span><span class="li-sub">Nicolas Barros</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-019</span> Humaitá</span><span class="li-nota">7,6</span><span class="li-sub">Diego Fontes</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-001</span> Copacabana</span><span class="li-nota">7,5</span><span class="li-sub">Ana Ribeiro</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-027</span> Itaipu (Niterói)</span><span class="li-nota">7,4</span><span class="li-sub">Gabriela Neves</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-003</span> Leblon</span><span class="li-nota">7,3</span><span class="li-sub">Diego Fontes</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-032</span> São Conrado</span><span class="li-nota">7,3</span><span class="li-sub">Olívia Santana</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-028</span> Campo Grande</span><span class="li-nota">7,2</span><span class="li-sub">Tiago Mendes</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-004</span> Botafogo</span><span class="li-nota">7,1</span><span class="li-sub">Karina Alves</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-030</span> Penha</span><span class="li-nota">7,0</span><span class="li-sub">Ana Ribeiro</span><span class="st" data-st="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Conforme</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-012</span> Recreio</span><span class="li-nota">6,9</span><span class="li-sub">Elisa Prado</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-026</span> Santa Rosa (Niterói)</span><span class="li-nota">6,8</span><span class="li-sub">Henrique Lopes</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-007</span> Tijuca</span><span class="li-nota">6,7</span><span class="li-sub">Camila Duarte</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-020</span> Urca</span><span class="li-nota">6,3</span><span class="li-sub">Gabriela Neves</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-025</span> Icaraí (Niterói)</span><span class="li-nota">6,2</span><span class="li-sub">Isabela Moura</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-013</span> Jacarepaguá</span><span class="li-nota">5,4</span><span class="li-sub">Paulo Viana</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-023</span> Glória</span><span class="li-nota">5,4</span><span class="li-sub">Nicolas Barros</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li><li><a href="#"><span class="li-nome"><span class="id">GD-021</span> Leme</span><span class="li-nota">5,3</span><span class="li-sub">Henrique Lopes</span><span class="st" data-st="abaixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/></svg>Plano de ação</span></a></li></ul>
+    </section>
+  </main>
+</div>
+<nav class="nav-cel" aria-label="Principal"><a href="#" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>Visão da rede</a><a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Auditorias</a></nav>
+</body></html>

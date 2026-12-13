@@ -1,0 +1,2417 @@
+{
+ "_origem": "Material da Prisma (Drive do grupo, 11/12/2026): base de lojas, indicadores jun-nov/2026 e as 12 auditorias de novembro em PDF. Usado só no modo demonstração, enquanto o Supabase não está ligado.",
+ "lojas": [
+  {
+   "id": "GD-001",
+   "bairro": "Copacabana",
+   "franqueado": "Ana Ribeiro",
+   "abertura": "2018-12",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "Rita Campos"
+  },
+  {
+   "id": "GD-002",
+   "bairro": "Ipanema",
+   "franqueado": "Elisa Prado",
+   "abertura": "2019-07",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Marcos Lima"
+  },
+  {
+   "id": "GD-003",
+   "bairro": "Leblon",
+   "franqueado": "Diego Fontes",
+   "abertura": "2022-11",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Juliana Sá"
+  },
+  {
+   "id": "GD-004",
+   "bairro": "Botafogo",
+   "franqueado": "Karina Alves",
+   "abertura": "2021-12",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Pedro Araújo"
+  },
+  {
+   "id": "GD-005",
+   "bairro": "Flamengo",
+   "franqueado": "Henrique Lopes",
+   "abertura": "2018-11",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Lúcia Fernandes"
+  },
+  {
+   "id": "GD-006",
+   "bairro": "Laranjeiras",
+   "franqueado": "João Teixeira",
+   "abertura": "2022-02",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "André Pires"
+  },
+  {
+   "id": "GD-007",
+   "bairro": "Tijuca",
+   "franqueado": "Camila Duarte",
+   "abertura": "2019-07",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Rita Campos"
+  },
+  {
+   "id": "GD-008",
+   "bairro": "Vila Isabel",
+   "franqueado": "Bruno Matos",
+   "abertura": "2025-11",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Marcos Lima"
+  },
+  {
+   "id": "GD-009",
+   "bairro": "Grajaú",
+   "franqueado": "Marina Costa",
+   "abertura": "2020-06",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Juliana Sá"
+  },
+  {
+   "id": "GD-010",
+   "bairro": "Méier",
+   "franqueado": "Diego Fontes",
+   "abertura": "2021-11",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Pedro Araújo"
+  },
+  {
+   "id": "GD-011",
+   "bairro": "Barra da Tijuca",
+   "franqueado": "Camila Duarte",
+   "abertura": "2019-10",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Lúcia Fernandes"
+  },
+  {
+   "id": "GD-012",
+   "bairro": "Recreio",
+   "franqueado": "Elisa Prado",
+   "abertura": "2021-03",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "André Pires"
+  },
+  {
+   "id": "GD-013",
+   "bairro": "Jacarepaguá",
+   "franqueado": "Paulo Viana",
+   "abertura": "2024-05",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Rita Campos"
+  },
+  {
+   "id": "GD-014",
+   "bairro": "Freguesia",
+   "franqueado": "Camila Duarte",
+   "abertura": "2023-01",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Marcos Lima"
+  },
+  {
+   "id": "GD-015",
+   "bairro": "Centro",
+   "franqueado": "Leonardo Rocha",
+   "abertura": "2018-06",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "Juliana Sá"
+  },
+  {
+   "id": "GD-016",
+   "bairro": "Lapa",
+   "franqueado": "Felipe Andrade",
+   "abertura": "2022-02",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Pedro Araújo"
+  },
+  {
+   "id": "GD-017",
+   "bairro": "Gávea",
+   "franqueado": "Bruno Matos",
+   "abertura": "2023-04",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "Lúcia Fernandes"
+  },
+  {
+   "id": "GD-018",
+   "bairro": "Jardim Botânico",
+   "franqueado": "Isabela Moura",
+   "abertura": "2024-11",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "André Pires"
+  },
+  {
+   "id": "GD-019",
+   "bairro": "Humaitá",
+   "franqueado": "Diego Fontes",
+   "abertura": "2020-05",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Rita Campos"
+  },
+  {
+   "id": "GD-020",
+   "bairro": "Urca",
+   "franqueado": "Gabriela Neves",
+   "abertura": "2021-12",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Marcos Lima"
+  },
+  {
+   "id": "GD-021",
+   "bairro": "Leme",
+   "franqueado": "Henrique Lopes",
+   "abertura": "2024-10",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "Juliana Sá"
+  },
+  {
+   "id": "GD-022",
+   "bairro": "Catete",
+   "franqueado": "Nicolas Barros",
+   "abertura": "2023-04",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Pedro Araújo"
+  },
+  {
+   "id": "GD-023",
+   "bairro": "Glória",
+   "franqueado": "Nicolas Barros",
+   "abertura": "2025-02",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Lúcia Fernandes"
+  },
+  {
+   "id": "GD-024",
+   "bairro": "Maracanã",
+   "franqueado": "Tiago Mendes",
+   "abertura": "2019-03",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "André Pires"
+  },
+  {
+   "id": "GD-025",
+   "bairro": "Icaraí (Niterói)",
+   "franqueado": "Isabela Moura",
+   "abertura": "2024-10",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Rita Campos"
+  },
+  {
+   "id": "GD-026",
+   "bairro": "Santa Rosa (Niterói)",
+   "franqueado": "Henrique Lopes",
+   "abertura": "2024-07",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "Marcos Lima"
+  },
+  {
+   "id": "GD-027",
+   "bairro": "Itaipu (Niterói)",
+   "franqueado": "Gabriela Neves",
+   "abertura": "2022-09",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Juliana Sá"
+  },
+  {
+   "id": "GD-028",
+   "bairro": "Campo Grande",
+   "franqueado": "Tiago Mendes",
+   "abertura": "2019-11",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Pedro Araújo"
+  },
+  {
+   "id": "GD-029",
+   "bairro": "Madureira",
+   "franqueado": "Ana Ribeiro",
+   "abertura": "2023-02",
+   "formato": "Shopping",
+   "status": "Ativa",
+   "consultor": "Lúcia Fernandes"
+  },
+  {
+   "id": "GD-030",
+   "bairro": "Penha",
+   "franqueado": "Ana Ribeiro",
+   "abertura": "2024-03",
+   "formato": "Quiosque",
+   "status": "Ativa",
+   "consultor": "André Pires"
+  },
+  {
+   "id": "GD-031",
+   "bairro": "Ilha do Governador",
+   "franqueado": "Renata Freitas",
+   "abertura": "2018-12",
+   "formato": "Shopping",
+   "status": "Em reforma",
+   "consultor": "Rita Campos"
+  },
+  {
+   "id": "GD-032",
+   "bairro": "São Conrado",
+   "franqueado": "Olívia Santana",
+   "abertura": "2020-09",
+   "formato": "Loja de rua",
+   "status": "Ativa",
+   "consultor": "Marcos Lima"
+  }
+ ],
+ "indicadores": [
+  {
+   "loja_id": "GD-001",
+   "mes": "2026-06",
+   "faturamento": 231934,
+   "ticket_medio": 29.37,
+   "clientes": 7896,
+   "nps": 76,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-001",
+   "mes": "2026-07",
+   "faturamento": 252362,
+   "ticket_medio": 29.37,
+   "clientes": 8592,
+   "nps": 82,
+   "nota_auditoria": 7.9
+  },
+  {
+   "loja_id": "GD-001",
+   "mes": "2026-08",
+   "faturamento": 275109,
+   "ticket_medio": 29.37,
+   "clientes": 9367,
+   "nps": 81,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-001",
+   "mes": "2026-09",
+   "faturamento": 221168,
+   "ticket_medio": 29.37,
+   "clientes": 7530,
+   "nps": 86,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-001",
+   "mes": "2026-10",
+   "faturamento": 238450,
+   "ticket_medio": 29.37,
+   "clientes": 8118,
+   "nps": 83,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-001",
+   "mes": "2026-11",
+   "faturamento": 276816,
+   "ticket_medio": 29.37,
+   "clientes": 9425,
+   "nps": 81,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-002",
+   "mes": "2026-06",
+   "faturamento": 97457,
+   "ticket_medio": 41.6,
+   "clientes": 2342,
+   "nps": 76,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-002",
+   "mes": "2026-07",
+   "faturamento": 98400,
+   "ticket_medio": 41.6,
+   "clientes": 2365,
+   "nps": 77,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-002",
+   "mes": "2026-08",
+   "faturamento": 105026,
+   "ticket_medio": 41.6,
+   "clientes": 2524,
+   "nps": 76,
+   "nota_auditoria": 8.2
+  },
+  {
+   "loja_id": "GD-002",
+   "mes": "2026-09",
+   "faturamento": 113555,
+   "ticket_medio": 41.6,
+   "clientes": 2729,
+   "nps": 79,
+   "nota_auditoria": 8.4
+  },
+  {
+   "loja_id": "GD-002",
+   "mes": "2026-10",
+   "faturamento": 102164,
+   "ticket_medio": 41.6,
+   "clientes": 2455,
+   "nps": 78,
+   "nota_auditoria": 9
+  },
+  {
+   "loja_id": "GD-002",
+   "mes": "2026-11",
+   "faturamento": 103749,
+   "ticket_medio": 41.6,
+   "clientes": 2493,
+   "nps": 75,
+   "nota_auditoria": 9.5
+  },
+  {
+   "loja_id": "GD-003",
+   "mes": "2026-06",
+   "faturamento": 122543,
+   "ticket_medio": 28.46,
+   "clientes": 4305,
+   "nps": 41,
+   "nota_auditoria": 6.8
+  },
+  {
+   "loja_id": "GD-003",
+   "mes": "2026-07",
+   "faturamento": 105807,
+   "ticket_medio": 28.46,
+   "clientes": 3717,
+   "nps": 38,
+   "nota_auditoria": 7
+  },
+  {
+   "loja_id": "GD-003",
+   "mes": "2026-08",
+   "faturamento": 112193,
+   "ticket_medio": 28.46,
+   "clientes": 3942,
+   "nps": 43,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-003",
+   "mes": "2026-09",
+   "faturamento": 107640,
+   "ticket_medio": 28.46,
+   "clientes": 3782,
+   "nps": 48,
+   "nota_auditoria": 7.2
+  },
+  {
+   "loja_id": "GD-003",
+   "mes": "2026-10",
+   "faturamento": 119579,
+   "ticket_medio": 28.46,
+   "clientes": 4201,
+   "nps": 49,
+   "nota_auditoria": 7.3
+  },
+  {
+   "loja_id": "GD-003",
+   "mes": "2026-11",
+   "faturamento": 132542,
+   "ticket_medio": 28.46,
+   "clientes": 4657,
+   "nps": 45,
+   "nota_auditoria": 7.3
+  },
+  {
+   "loja_id": "GD-004",
+   "mes": "2026-06",
+   "faturamento": 137296,
+   "ticket_medio": 38.12,
+   "clientes": 3601,
+   "nps": 66,
+   "nota_auditoria": 6.5
+  },
+  {
+   "loja_id": "GD-004",
+   "mes": "2026-07",
+   "faturamento": 148757,
+   "ticket_medio": 38.12,
+   "clientes": 3902,
+   "nps": 60,
+   "nota_auditoria": 7
+  },
+  {
+   "loja_id": "GD-004",
+   "mes": "2026-08",
+   "faturamento": 158324,
+   "ticket_medio": 38.12,
+   "clientes": 4153,
+   "nps": 61,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-004",
+   "mes": "2026-09",
+   "faturamento": 135971,
+   "ticket_medio": 38.12,
+   "clientes": 3566,
+   "nps": 72,
+   "nota_auditoria": 7.8
+  },
+  {
+   "loja_id": "GD-004",
+   "mes": "2026-10",
+   "faturamento": 165193,
+   "ticket_medio": 38.12,
+   "clientes": 4333,
+   "nps": 63,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-004",
+   "mes": "2026-11",
+   "faturamento": 153323,
+   "ticket_medio": 38.12,
+   "clientes": 4022,
+   "nps": 62,
+   "nota_auditoria": 7.1
+  },
+  {
+   "loja_id": "GD-005",
+   "mes": "2026-06",
+   "faturamento": 174962,
+   "ticket_medio": 32.33,
+   "clientes": 5411,
+   "nps": 38,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-005",
+   "mes": "2026-07",
+   "faturamento": 166878,
+   "ticket_medio": 32.33,
+   "clientes": 5161,
+   "nps": 38,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-005",
+   "mes": "2026-08",
+   "faturamento": 179122,
+   "ticket_medio": 32.33,
+   "clientes": 5540,
+   "nps": 41,
+   "nota_auditoria": 8.1
+  },
+  {
+   "loja_id": "GD-005",
+   "mes": "2026-09",
+   "faturamento": 148106,
+   "ticket_medio": 32.33,
+   "clientes": 4581,
+   "nps": 41,
+   "nota_auditoria": 8.1
+  },
+  {
+   "loja_id": "GD-005",
+   "mes": "2026-10",
+   "faturamento": 175090,
+   "ticket_medio": 32.33,
+   "clientes": 5415,
+   "nps": 40,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-005",
+   "mes": "2026-11",
+   "faturamento": 156323,
+   "ticket_medio": 32.33,
+   "clientes": 4835,
+   "nps": 42,
+   "nota_auditoria": 9.1
+  },
+  {
+   "loja_id": "GD-006",
+   "mes": "2026-06",
+   "faturamento": 205341,
+   "ticket_medio": 29.13,
+   "clientes": 7049,
+   "nps": 72,
+   "nota_auditoria": 7.8
+  },
+  {
+   "loja_id": "GD-006",
+   "mes": "2026-07",
+   "faturamento": 229172,
+   "ticket_medio": 29.13,
+   "clientes": 7867,
+   "nps": 77,
+   "nota_auditoria": 7.9
+  },
+  {
+   "loja_id": "GD-006",
+   "mes": "2026-08",
+   "faturamento": 184293,
+   "ticket_medio": 29.13,
+   "clientes": 6326,
+   "nps": 69,
+   "nota_auditoria": 7.7
+  },
+  {
+   "loja_id": "GD-006",
+   "mes": "2026-09",
+   "faturamento": 210161,
+   "ticket_medio": 29.13,
+   "clientes": 7214,
+   "nps": 77,
+   "nota_auditoria": 7.7
+  },
+  {
+   "loja_id": "GD-006",
+   "mes": "2026-10",
+   "faturamento": 189063,
+   "ticket_medio": 29.13,
+   "clientes": 6490,
+   "nps": 70,
+   "nota_auditoria": 8.2
+  },
+  {
+   "loja_id": "GD-006",
+   "mes": "2026-11",
+   "faturamento": 223370,
+   "ticket_medio": 29.13,
+   "clientes": 7668,
+   "nps": 70,
+   "nota_auditoria": 7.7
+  },
+  {
+   "loja_id": "GD-007",
+   "mes": "2026-06",
+   "faturamento": 153402,
+   "ticket_medio": 31.27,
+   "clientes": 4905,
+   "nps": 76,
+   "nota_auditoria": 7
+  },
+  {
+   "loja_id": "GD-007",
+   "mes": "2026-07",
+   "faturamento": 155665,
+   "ticket_medio": 31.27,
+   "clientes": 4978,
+   "nps": 75,
+   "nota_auditoria": 7
+  },
+  {
+   "loja_id": "GD-007",
+   "mes": "2026-08",
+   "faturamento": 165649,
+   "ticket_medio": 31.27,
+   "clientes": 5297,
+   "nps": 81,
+   "nota_auditoria": 6.7
+  },
+  {
+   "loja_id": "GD-007",
+   "mes": "2026-09",
+   "faturamento": 143310,
+   "ticket_medio": 31.27,
+   "clientes": 4582,
+   "nps": 72,
+   "nota_auditoria": 6.4
+  },
+  {
+   "loja_id": "GD-007",
+   "mes": "2026-10",
+   "faturamento": 156180,
+   "ticket_medio": 31.27,
+   "clientes": 4994,
+   "nps": 75,
+   "nota_auditoria": 6.2
+  },
+  {
+   "loja_id": "GD-007",
+   "mes": "2026-11",
+   "faturamento": 165444,
+   "ticket_medio": 31.27,
+   "clientes": 5290,
+   "nps": 70,
+   "nota_auditoria": 6.7
+  },
+  {
+   "loja_id": "GD-008",
+   "mes": "2026-06",
+   "faturamento": 185799,
+   "ticket_medio": 35.18,
+   "clientes": 5281,
+   "nps": 74,
+   "nota_auditoria": 8.9
+  },
+  {
+   "loja_id": "GD-008",
+   "mes": "2026-07",
+   "faturamento": 188740,
+   "ticket_medio": 35.18,
+   "clientes": 5364,
+   "nps": 71,
+   "nota_auditoria": 8.8
+  },
+  {
+   "loja_id": "GD-008",
+   "mes": "2026-08",
+   "faturamento": 225842,
+   "ticket_medio": 35.18,
+   "clientes": 6419,
+   "nps": 72,
+   "nota_auditoria": 8.6
+  },
+  {
+   "loja_id": "GD-008",
+   "mes": "2026-09",
+   "faturamento": 203929,
+   "ticket_medio": 35.18,
+   "clientes": 5796,
+   "nps": 74,
+   "nota_auditoria": 8.7
+  },
+  {
+   "loja_id": "GD-008",
+   "mes": "2026-10",
+   "faturamento": 212548,
+   "ticket_medio": 35.18,
+   "clientes": 6041,
+   "nps": 80,
+   "nota_auditoria": 9.2
+  },
+  {
+   "loja_id": "GD-008",
+   "mes": "2026-11",
+   "faturamento": 208437,
+   "ticket_medio": 35.18,
+   "clientes": 5924,
+   "nps": 78,
+   "nota_auditoria": 9.4
+  },
+  {
+   "loja_id": "GD-009",
+   "mes": "2026-06",
+   "faturamento": 151430,
+   "ticket_medio": 40.77,
+   "clientes": 3714,
+   "nps": 41,
+   "nota_auditoria": 8.6
+  },
+  {
+   "loja_id": "GD-009",
+   "mes": "2026-07",
+   "faturamento": 175657,
+   "ticket_medio": 40.77,
+   "clientes": 4308,
+   "nps": 44,
+   "nota_auditoria": 8.2
+  },
+  {
+   "loja_id": "GD-009",
+   "mes": "2026-08",
+   "faturamento": 170176,
+   "ticket_medio": 40.77,
+   "clientes": 4174,
+   "nps": 43,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-009",
+   "mes": "2026-09",
+   "faturamento": 173469,
+   "ticket_medio": 40.77,
+   "clientes": 4254,
+   "nps": 48,
+   "nota_auditoria": 8.9
+  },
+  {
+   "loja_id": "GD-009",
+   "mes": "2026-10",
+   "faturamento": 165543,
+   "ticket_medio": 40.77,
+   "clientes": 4060,
+   "nps": 40,
+   "nota_auditoria": 9.4
+  },
+  {
+   "loja_id": "GD-009",
+   "mes": "2026-11",
+   "faturamento": 149757,
+   "ticket_medio": 40.77,
+   "clientes": 3673,
+   "nps": 44,
+   "nota_auditoria": 9.3
+  },
+  {
+   "loja_id": "GD-010",
+   "mes": "2026-06",
+   "faturamento": 95229,
+   "ticket_medio": 24.06,
+   "clientes": 3957,
+   "nps": 50,
+   "nota_auditoria": 8.4
+  },
+  {
+   "loja_id": "GD-010",
+   "mes": "2026-07",
+   "faturamento": 105985,
+   "ticket_medio": 24.06,
+   "clientes": 4405,
+   "nps": 43,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-010",
+   "mes": "2026-08",
+   "faturamento": 90703,
+   "ticket_medio": 24.06,
+   "clientes": 3769,
+   "nps": 44,
+   "nota_auditoria": 8.9
+  },
+  {
+   "loja_id": "GD-010",
+   "mes": "2026-09",
+   "faturamento": 102105,
+   "ticket_medio": 24.06,
+   "clientes": 4243,
+   "nps": 51,
+   "nota_auditoria": 9.3
+  },
+  {
+   "loja_id": "GD-010",
+   "mes": "2026-10",
+   "faturamento": 102273,
+   "ticket_medio": 24.06,
+   "clientes": 4250,
+   "nps": 42,
+   "nota_auditoria": 9.2
+  },
+  {
+   "loja_id": "GD-010",
+   "mes": "2026-11",
+   "faturamento": 96352,
+   "ticket_medio": 24.06,
+   "clientes": 4004,
+   "nps": 54,
+   "nota_auditoria": 9.7
+  },
+  {
+   "loja_id": "GD-011",
+   "mes": "2026-06",
+   "faturamento": 104006,
+   "ticket_medio": 40.18,
+   "clientes": 2588,
+   "nps": 55,
+   "nota_auditoria": 8.1
+  },
+  {
+   "loja_id": "GD-011",
+   "mes": "2026-07",
+   "faturamento": 109219,
+   "ticket_medio": 40.18,
+   "clientes": 2718,
+   "nps": 56,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-011",
+   "mes": "2026-08",
+   "faturamento": 105987,
+   "ticket_medio": 40.18,
+   "clientes": 2637,
+   "nps": 50,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-011",
+   "mes": "2026-09",
+   "faturamento": 108750,
+   "ticket_medio": 40.18,
+   "clientes": 2706,
+   "nps": 59,
+   "nota_auditoria": 9
+  },
+  {
+   "loja_id": "GD-011",
+   "mes": "2026-10",
+   "faturamento": 92249,
+   "ticket_medio": 40.18,
+   "clientes": 2295,
+   "nps": 49,
+   "nota_auditoria": 8.9
+  },
+  {
+   "loja_id": "GD-011",
+   "mes": "2026-11",
+   "faturamento": 105677,
+   "ticket_medio": 40.18,
+   "clientes": 2630,
+   "nps": 53,
+   "nota_auditoria": 8.7
+  },
+  {
+   "loja_id": "GD-012",
+   "mes": "2026-06",
+   "faturamento": 136061,
+   "ticket_medio": 28.8,
+   "clientes": 4724,
+   "nps": 43,
+   "nota_auditoria": 7.2
+  },
+  {
+   "loja_id": "GD-012",
+   "mes": "2026-07",
+   "faturamento": 164625,
+   "ticket_medio": 28.8,
+   "clientes": 5716,
+   "nps": 44,
+   "nota_auditoria": 7.2
+  },
+  {
+   "loja_id": "GD-012",
+   "mes": "2026-08",
+   "faturamento": 164770,
+   "ticket_medio": 28.8,
+   "clientes": 5721,
+   "nps": 43,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-012",
+   "mes": "2026-09",
+   "faturamento": 135508,
+   "ticket_medio": 28.8,
+   "clientes": 4705,
+   "nps": 45,
+   "nota_auditoria": 7.3
+  },
+  {
+   "loja_id": "GD-012",
+   "mes": "2026-10",
+   "faturamento": 144870,
+   "ticket_medio": 28.8,
+   "clientes": 5030,
+   "nps": 52,
+   "nota_auditoria": 6.7
+  },
+  {
+   "loja_id": "GD-012",
+   "mes": "2026-11",
+   "faturamento": 144889,
+   "ticket_medio": 28.8,
+   "clientes": 5030,
+   "nps": 46,
+   "nota_auditoria": 6.9
+  },
+  {
+   "loja_id": "GD-013",
+   "mes": "2026-06",
+   "faturamento": 252627,
+   "ticket_medio": 29.96,
+   "clientes": 8432,
+   "nps": 39,
+   "nota_auditoria": 6
+  },
+  {
+   "loja_id": "GD-013",
+   "mes": "2026-07",
+   "faturamento": 201844,
+   "ticket_medio": 29.96,
+   "clientes": 6737,
+   "nps": 40,
+   "nota_auditoria": 6.1
+  },
+  {
+   "loja_id": "GD-013",
+   "mes": "2026-08",
+   "faturamento": 239451,
+   "ticket_medio": 29.96,
+   "clientes": 7992,
+   "nps": 44,
+   "nota_auditoria": 5.9
+  },
+  {
+   "loja_id": "GD-013",
+   "mes": "2026-09",
+   "faturamento": 253381,
+   "ticket_medio": 29.96,
+   "clientes": 8457,
+   "nps": 44,
+   "nota_auditoria": 5.4
+  },
+  {
+   "loja_id": "GD-013",
+   "mes": "2026-10",
+   "faturamento": 210115,
+   "ticket_medio": 29.96,
+   "clientes": 7013,
+   "nps": 41,
+   "nota_auditoria": 4.9
+  },
+  {
+   "loja_id": "GD-013",
+   "mes": "2026-11",
+   "faturamento": 199852,
+   "ticket_medio": 29.96,
+   "clientes": 6670,
+   "nps": 43,
+   "nota_auditoria": 5.4
+  },
+  {
+   "loja_id": "GD-014",
+   "mes": "2026-06",
+   "faturamento": 154137,
+   "ticket_medio": 30.56,
+   "clientes": 5043,
+   "nps": 48,
+   "nota_auditoria": 9.3
+  },
+  {
+   "loja_id": "GD-014",
+   "mes": "2026-07",
+   "faturamento": 151693,
+   "ticket_medio": 30.56,
+   "clientes": 4963,
+   "nps": 42,
+   "nota_auditoria": 9.5
+  },
+  {
+   "loja_id": "GD-014",
+   "mes": "2026-08",
+   "faturamento": 140239,
+   "ticket_medio": 30.56,
+   "clientes": 4588,
+   "nps": 43,
+   "nota_auditoria": 9.7
+  },
+  {
+   "loja_id": "GD-014",
+   "mes": "2026-09",
+   "faturamento": 136720,
+   "ticket_medio": 30.56,
+   "clientes": 4473,
+   "nps": 40,
+   "nota_auditoria": 9.5
+  },
+  {
+   "loja_id": "GD-014",
+   "mes": "2026-10",
+   "faturamento": 129645,
+   "ticket_medio": 30.56,
+   "clientes": 4242,
+   "nps": 44,
+   "nota_auditoria": 9.7
+  },
+  {
+   "loja_id": "GD-014",
+   "mes": "2026-11",
+   "faturamento": 145957,
+   "ticket_medio": 30.56,
+   "clientes": 4776,
+   "nps": 47,
+   "nota_auditoria": 10
+  },
+  {
+   "loja_id": "GD-015",
+   "mes": "2026-06",
+   "faturamento": 223938,
+   "ticket_medio": 29.42,
+   "clientes": 7611,
+   "nps": 81,
+   "nota_auditoria": 8.4
+  },
+  {
+   "loja_id": "GD-015",
+   "mes": "2026-07",
+   "faturamento": 239511,
+   "ticket_medio": 29.42,
+   "clientes": 8141,
+   "nps": 76,
+   "nota_auditoria": 8.6
+  },
+  {
+   "loja_id": "GD-015",
+   "mes": "2026-08",
+   "faturamento": 231716,
+   "ticket_medio": 29.42,
+   "clientes": 7876,
+   "nps": 77,
+   "nota_auditoria": 8.8
+  },
+  {
+   "loja_id": "GD-015",
+   "mes": "2026-09",
+   "faturamento": 233487,
+   "ticket_medio": 29.42,
+   "clientes": 7936,
+   "nps": 81,
+   "nota_auditoria": 9.3
+  },
+  {
+   "loja_id": "GD-015",
+   "mes": "2026-10",
+   "faturamento": 248308,
+   "ticket_medio": 29.42,
+   "clientes": 8440,
+   "nps": 73,
+   "nota_auditoria": 9.5
+  },
+  {
+   "loja_id": "GD-015",
+   "mes": "2026-11",
+   "faturamento": 235871,
+   "ticket_medio": 29.42,
+   "clientes": 8017,
+   "nps": 74,
+   "nota_auditoria": 9.6
+  },
+  {
+   "loja_id": "GD-016",
+   "mes": "2026-06",
+   "faturamento": 105532,
+   "ticket_medio": 38.73,
+   "clientes": 2724,
+   "nps": 49,
+   "nota_auditoria": 7.9
+  },
+  {
+   "loja_id": "GD-016",
+   "mes": "2026-07",
+   "faturamento": 100693,
+   "ticket_medio": 38.73,
+   "clientes": 2599,
+   "nps": 58,
+   "nota_auditoria": 8.4
+  },
+  {
+   "loja_id": "GD-016",
+   "mes": "2026-08",
+   "faturamento": 122484,
+   "ticket_medio": 38.73,
+   "clientes": 3162,
+   "nps": 55,
+   "nota_auditoria": 7.9
+  },
+  {
+   "loja_id": "GD-016",
+   "mes": "2026-09",
+   "faturamento": 123472,
+   "ticket_medio": 38.73,
+   "clientes": 3188,
+   "nps": 60,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-016",
+   "mes": "2026-10",
+   "faturamento": 118325,
+   "ticket_medio": 38.73,
+   "clientes": 3055,
+   "nps": 52,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-016",
+   "mes": "2026-11",
+   "faturamento": 103442,
+   "ticket_medio": 38.73,
+   "clientes": 2670,
+   "nps": 61,
+   "nota_auditoria": 8.2
+  },
+  {
+   "loja_id": "GD-017",
+   "mes": "2026-06",
+   "faturamento": 129859,
+   "ticket_medio": 38.01,
+   "clientes": 3416,
+   "nps": 48,
+   "nota_auditoria": 6.6
+  },
+  {
+   "loja_id": "GD-017",
+   "mes": "2026-07",
+   "faturamento": 118611,
+   "ticket_medio": 38.01,
+   "clientes": 3120,
+   "nps": 49,
+   "nota_auditoria": 7.1
+  },
+  {
+   "loja_id": "GD-017",
+   "mes": "2026-08",
+   "faturamento": 115777,
+   "ticket_medio": 38.01,
+   "clientes": 3045,
+   "nps": 58,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-017",
+   "mes": "2026-09",
+   "faturamento": 117874,
+   "ticket_medio": 38.01,
+   "clientes": 3101,
+   "nps": 53,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-017",
+   "mes": "2026-10",
+   "faturamento": 129637,
+   "ticket_medio": 38.01,
+   "clientes": 3410,
+   "nps": 57,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-017",
+   "mes": "2026-11",
+   "faturamento": 125845,
+   "ticket_medio": 38.01,
+   "clientes": 3310,
+   "nps": 54,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-018",
+   "mes": "2026-06",
+   "faturamento": 228602,
+   "ticket_medio": 32.03,
+   "clientes": 7137,
+   "nps": 47,
+   "nota_auditoria": 8.2
+  },
+  {
+   "loja_id": "GD-018",
+   "mes": "2026-07",
+   "faturamento": 248760,
+   "ticket_medio": 32.03,
+   "clientes": 7766,
+   "nps": 56,
+   "nota_auditoria": 7.9
+  },
+  {
+   "loja_id": "GD-018",
+   "mes": "2026-08",
+   "faturamento": 231175,
+   "ticket_medio": 32.03,
+   "clientes": 7217,
+   "nps": 48,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-018",
+   "mes": "2026-09",
+   "faturamento": 226680,
+   "ticket_medio": 32.03,
+   "clientes": 7077,
+   "nps": 47,
+   "nota_auditoria": 8.3
+  },
+  {
+   "loja_id": "GD-018",
+   "mes": "2026-10",
+   "faturamento": 217398,
+   "ticket_medio": 32.03,
+   "clientes": 6787,
+   "nps": 52,
+   "nota_auditoria": 8.1
+  },
+  {
+   "loja_id": "GD-018",
+   "mes": "2026-11",
+   "faturamento": 206847,
+   "ticket_medio": 32.03,
+   "clientes": 6457,
+   "nps": 50,
+   "nota_auditoria": 7.7
+  },
+  {
+   "loja_id": "GD-019",
+   "mes": "2026-06",
+   "faturamento": 123764,
+   "ticket_medio": 36.72,
+   "clientes": 3370,
+   "nps": 38,
+   "nota_auditoria": 7.3
+  },
+  {
+   "loja_id": "GD-019",
+   "mes": "2026-07",
+   "faturamento": 119923,
+   "ticket_medio": 36.72,
+   "clientes": 3265,
+   "nps": 50,
+   "nota_auditoria": 7.2
+  },
+  {
+   "loja_id": "GD-019",
+   "mes": "2026-08",
+   "faturamento": 131603,
+   "ticket_medio": 36.72,
+   "clientes": 3583,
+   "nps": 50,
+   "nota_auditoria": 7.5
+  },
+  {
+   "loja_id": "GD-019",
+   "mes": "2026-09",
+   "faturamento": 131343,
+   "ticket_medio": 36.72,
+   "clientes": 3576,
+   "nps": 43,
+   "nota_auditoria": 7.4
+  },
+  {
+   "loja_id": "GD-019",
+   "mes": "2026-10",
+   "faturamento": 122765,
+   "ticket_medio": 36.72,
+   "clientes": 3343,
+   "nps": 44,
+   "nota_auditoria": 7.3
+  },
+  {
+   "loja_id": "GD-019",
+   "mes": "2026-11",
+   "faturamento": 130183,
+   "ticket_medio": 36.72,
+   "clientes": 3545,
+   "nps": 50,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-020",
+   "mes": "2026-06",
+   "faturamento": 240242,
+   "ticket_medio": 40.16,
+   "clientes": 5982,
+   "nps": 70,
+   "nota_auditoria": 6.2
+  },
+  {
+   "loja_id": "GD-020",
+   "mes": "2026-07",
+   "faturamento": 253889,
+   "ticket_medio": 40.16,
+   "clientes": 6321,
+   "nps": 76,
+   "nota_auditoria": 6.5
+  },
+  {
+   "loja_id": "GD-020",
+   "mes": "2026-08",
+   "faturamento": 224385,
+   "ticket_medio": 40.16,
+   "clientes": 5587,
+   "nps": 67,
+   "nota_auditoria": 6.5
+  },
+  {
+   "loja_id": "GD-020",
+   "mes": "2026-09",
+   "faturamento": 272151,
+   "ticket_medio": 40.16,
+   "clientes": 6776,
+   "nps": 71,
+   "nota_auditoria": 6.5
+  },
+  {
+   "loja_id": "GD-020",
+   "mes": "2026-10",
+   "faturamento": 249381,
+   "ticket_medio": 40.16,
+   "clientes": 6209,
+   "nps": 66,
+   "nota_auditoria": 6.7
+  },
+  {
+   "loja_id": "GD-020",
+   "mes": "2026-11",
+   "faturamento": 252359,
+   "ticket_medio": 40.16,
+   "clientes": 6283,
+   "nps": 72,
+   "nota_auditoria": 6.3
+  },
+  {
+   "loja_id": "GD-021",
+   "mes": "2026-06",
+   "faturamento": 134521,
+   "ticket_medio": 24.91,
+   "clientes": 5400,
+   "nps": 64,
+   "nota_auditoria": 6.9
+  },
+  {
+   "loja_id": "GD-021",
+   "mes": "2026-07",
+   "faturamento": 128762,
+   "ticket_medio": 24.91,
+   "clientes": 5169,
+   "nps": 64,
+   "nota_auditoria": 7.4
+  },
+  {
+   "loja_id": "GD-021",
+   "mes": "2026-08",
+   "faturamento": 127914,
+   "ticket_medio": 24.91,
+   "clientes": 5135,
+   "nps": 58,
+   "nota_auditoria": 6.9
+  },
+  {
+   "loja_id": "GD-021",
+   "mes": "2026-09",
+   "faturamento": 144128,
+   "ticket_medio": 24.91,
+   "clientes": 5785,
+   "nps": 63,
+   "nota_auditoria": 6.4
+  },
+  {
+   "loja_id": "GD-021",
+   "mes": "2026-10",
+   "faturamento": 126998,
+   "ticket_medio": 24.91,
+   "clientes": 5098,
+   "nps": 68,
+   "nota_auditoria": 5.9
+  },
+  {
+   "loja_id": "GD-021",
+   "mes": "2026-11",
+   "faturamento": 120994,
+   "ticket_medio": 24.91,
+   "clientes": 4857,
+   "nps": 61,
+   "nota_auditoria": 5.3
+  },
+  {
+   "loja_id": "GD-022",
+   "mes": "2026-06",
+   "faturamento": 128351,
+   "ticket_medio": 39.11,
+   "clientes": 3281,
+   "nps": 82,
+   "nota_auditoria": 6.7
+  },
+  {
+   "loja_id": "GD-022",
+   "mes": "2026-07",
+   "faturamento": 156152,
+   "ticket_medio": 39.11,
+   "clientes": 3992,
+   "nps": 77,
+   "nota_auditoria": 6.7
+  },
+  {
+   "loja_id": "GD-022",
+   "mes": "2026-08",
+   "faturamento": 150031,
+   "ticket_medio": 39.11,
+   "clientes": 3836,
+   "nps": 82,
+   "nota_auditoria": 6.3
+  },
+  {
+   "loja_id": "GD-022",
+   "mes": "2026-09",
+   "faturamento": 156692,
+   "ticket_medio": 39.11,
+   "clientes": 4006,
+   "nps": 85,
+   "nota_auditoria": 6.5
+  },
+  {
+   "loja_id": "GD-022",
+   "mes": "2026-10",
+   "faturamento": 151805,
+   "ticket_medio": 39.11,
+   "clientes": 3881,
+   "nps": 74,
+   "nota_auditoria": 7.1
+  },
+  {
+   "loja_id": "GD-022",
+   "mes": "2026-11",
+   "faturamento": 143662,
+   "ticket_medio": 39.11,
+   "clientes": 3673,
+   "nps": 82,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-023",
+   "mes": "2026-06",
+   "faturamento": 194509,
+   "ticket_medio": 31.14,
+   "clientes": 6246,
+   "nps": 47,
+   "nota_auditoria": 6.4
+  },
+  {
+   "loja_id": "GD-023",
+   "mes": "2026-07",
+   "faturamento": 194802,
+   "ticket_medio": 31.14,
+   "clientes": 6255,
+   "nps": 56,
+   "nota_auditoria": 6.2
+  },
+  {
+   "loja_id": "GD-023",
+   "mes": "2026-08",
+   "faturamento": 190482,
+   "ticket_medio": 31.14,
+   "clientes": 6116,
+   "nps": 55,
+   "nota_auditoria": 5.7
+  },
+  {
+   "loja_id": "GD-023",
+   "mes": "2026-09",
+   "faturamento": 198616,
+   "ticket_medio": 31.14,
+   "clientes": 6378,
+   "nps": 52,
+   "nota_auditoria": 5.5
+  },
+  {
+   "loja_id": "GD-023",
+   "mes": "2026-10",
+   "faturamento": 193210,
+   "ticket_medio": 31.14,
+   "clientes": 6204,
+   "nps": 56,
+   "nota_auditoria": 5
+  },
+  {
+   "loja_id": "GD-023",
+   "mes": "2026-11",
+   "faturamento": 178912,
+   "ticket_medio": 31.14,
+   "clientes": 5745,
+   "nps": 53,
+   "nota_auditoria": 5.4
+  },
+  {
+   "loja_id": "GD-024",
+   "mes": "2026-06",
+   "faturamento": 126230,
+   "ticket_medio": 31.8,
+   "clientes": 3969,
+   "nps": 63,
+   "nota_auditoria": 8.3
+  },
+  {
+   "loja_id": "GD-024",
+   "mes": "2026-07",
+   "faturamento": 107905,
+   "ticket_medio": 31.8,
+   "clientes": 3393,
+   "nps": 67,
+   "nota_auditoria": 8.4
+  },
+  {
+   "loja_id": "GD-024",
+   "mes": "2026-08",
+   "faturamento": 110543,
+   "ticket_medio": 31.8,
+   "clientes": 3476,
+   "nps": 65,
+   "nota_auditoria": 8.7
+  },
+  {
+   "loja_id": "GD-024",
+   "mes": "2026-09",
+   "faturamento": 124711,
+   "ticket_medio": 31.8,
+   "clientes": 3921,
+   "nps": 68,
+   "nota_auditoria": 8.7
+  },
+  {
+   "loja_id": "GD-024",
+   "mes": "2026-10",
+   "faturamento": 119596,
+   "ticket_medio": 31.8,
+   "clientes": 3760,
+   "nps": 60,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-024",
+   "mes": "2026-11",
+   "faturamento": 126286,
+   "ticket_medio": 31.8,
+   "clientes": 3971,
+   "nps": 64,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-025",
+   "mes": "2026-06",
+   "faturamento": 147585,
+   "ticket_medio": 37.51,
+   "clientes": 3934,
+   "nps": 75,
+   "nota_auditoria": 7.4
+  },
+  {
+   "loja_id": "GD-025",
+   "mes": "2026-07",
+   "faturamento": 140393,
+   "ticket_medio": 37.51,
+   "clientes": 3742,
+   "nps": 82,
+   "nota_auditoria": 7.1
+  },
+  {
+   "loja_id": "GD-025",
+   "mes": "2026-08",
+   "faturamento": 143184,
+   "ticket_medio": 37.51,
+   "clientes": 3817,
+   "nps": 79,
+   "nota_auditoria": 6.8
+  },
+  {
+   "loja_id": "GD-025",
+   "mes": "2026-09",
+   "faturamento": 159339,
+   "ticket_medio": 37.51,
+   "clientes": 4247,
+   "nps": 70,
+   "nota_auditoria": 6.6
+  },
+  {
+   "loja_id": "GD-025",
+   "mes": "2026-10",
+   "faturamento": 152606,
+   "ticket_medio": 37.51,
+   "clientes": 4068,
+   "nps": 73,
+   "nota_auditoria": 6.2
+  },
+  {
+   "loja_id": "GD-025",
+   "mes": "2026-11",
+   "faturamento": 160028,
+   "ticket_medio": 37.51,
+   "clientes": 4266,
+   "nps": 82,
+   "nota_auditoria": 6.2
+  },
+  {
+   "loja_id": "GD-026",
+   "mes": "2026-06",
+   "faturamento": 133504,
+   "ticket_medio": 36.43,
+   "clientes": 3664,
+   "nps": 71,
+   "nota_auditoria": 7.2
+  },
+  {
+   "loja_id": "GD-026",
+   "mes": "2026-07",
+   "faturamento": 157950,
+   "ticket_medio": 36.43,
+   "clientes": 4335,
+   "nps": 74,
+   "nota_auditoria": 7
+  },
+  {
+   "loja_id": "GD-026",
+   "mes": "2026-08",
+   "faturamento": 146253,
+   "ticket_medio": 36.43,
+   "clientes": 4014,
+   "nps": 70,
+   "nota_auditoria": 7.1
+  },
+  {
+   "loja_id": "GD-026",
+   "mes": "2026-09",
+   "faturamento": 148300,
+   "ticket_medio": 36.43,
+   "clientes": 4070,
+   "nps": 70,
+   "nota_auditoria": 7.4
+  },
+  {
+   "loja_id": "GD-026",
+   "mes": "2026-10",
+   "faturamento": 145629,
+   "ticket_medio": 36.43,
+   "clientes": 3997,
+   "nps": 69,
+   "nota_auditoria": 7.3
+  },
+  {
+   "loja_id": "GD-026",
+   "mes": "2026-11",
+   "faturamento": 141990,
+   "ticket_medio": 36.43,
+   "clientes": 3897,
+   "nps": 68,
+   "nota_auditoria": 6.8
+  },
+  {
+   "loja_id": "GD-027",
+   "mes": "2026-06",
+   "faturamento": 177758,
+   "ticket_medio": 26.15,
+   "clientes": 6797,
+   "nps": 79,
+   "nota_auditoria": 8.8
+  },
+  {
+   "loja_id": "GD-027",
+   "mes": "2026-07",
+   "faturamento": 169355,
+   "ticket_medio": 26.15,
+   "clientes": 6476,
+   "nps": 80,
+   "nota_auditoria": 9
+  },
+  {
+   "loja_id": "GD-027",
+   "mes": "2026-08",
+   "faturamento": 171005,
+   "ticket_medio": 26.15,
+   "clientes": 6539,
+   "nps": 69,
+   "nota_auditoria": 8.8
+  },
+  {
+   "loja_id": "GD-027",
+   "mes": "2026-09",
+   "faturamento": 183571,
+   "ticket_medio": 26.15,
+   "clientes": 7019,
+   "nps": 73,
+   "nota_auditoria": 8.5
+  },
+  {
+   "loja_id": "GD-027",
+   "mes": "2026-10",
+   "faturamento": 156921,
+   "ticket_medio": 26.15,
+   "clientes": 6000,
+   "nps": 76,
+   "nota_auditoria": 7.9
+  },
+  {
+   "loja_id": "GD-027",
+   "mes": "2026-11",
+   "faturamento": 154764,
+   "ticket_medio": 26.15,
+   "clientes": 5918,
+   "nps": 68,
+   "nota_auditoria": 7.4
+  },
+  {
+   "loja_id": "GD-028",
+   "mes": "2026-06",
+   "faturamento": 245014,
+   "ticket_medio": 29.26,
+   "clientes": 8373,
+   "nps": 42,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-028",
+   "mes": "2026-07",
+   "faturamento": 235106,
+   "ticket_medio": 29.26,
+   "clientes": 8035,
+   "nps": 49,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-028",
+   "mes": "2026-08",
+   "faturamento": 222168,
+   "ticket_medio": 29.26,
+   "clientes": 7592,
+   "nps": 46,
+   "nota_auditoria": 8.1
+  },
+  {
+   "loja_id": "GD-028",
+   "mes": "2026-09",
+   "faturamento": 255452,
+   "ticket_medio": 29.26,
+   "clientes": 8730,
+   "nps": 43,
+   "nota_auditoria": 8.1
+  },
+  {
+   "loja_id": "GD-028",
+   "mes": "2026-10",
+   "faturamento": 225495,
+   "ticket_medio": 29.26,
+   "clientes": 7706,
+   "nps": 52,
+   "nota_auditoria": 7.6
+  },
+  {
+   "loja_id": "GD-028",
+   "mes": "2026-11",
+   "faturamento": 241336,
+   "ticket_medio": 29.26,
+   "clientes": 8247,
+   "nps": 54,
+   "nota_auditoria": 7.2
+  },
+  {
+   "loja_id": "GD-029",
+   "mes": "2026-06",
+   "faturamento": 212572,
+   "ticket_medio": 41.08,
+   "clientes": 5174,
+   "nps": 48,
+   "nota_auditoria": 9.6
+  },
+  {
+   "loja_id": "GD-029",
+   "mes": "2026-07",
+   "faturamento": 239398,
+   "ticket_medio": 41.08,
+   "clientes": 5827,
+   "nps": 51,
+   "nota_auditoria": 9.7
+  },
+  {
+   "loja_id": "GD-029",
+   "mes": "2026-08",
+   "faturamento": 235267,
+   "ticket_medio": 41.08,
+   "clientes": 5727,
+   "nps": 46,
+   "nota_auditoria": 9.7
+  },
+  {
+   "loja_id": "GD-029",
+   "mes": "2026-09",
+   "faturamento": 222619,
+   "ticket_medio": 41.08,
+   "clientes": 5419,
+   "nps": 45,
+   "nota_auditoria": 9.8
+  },
+  {
+   "loja_id": "GD-029",
+   "mes": "2026-10",
+   "faturamento": 223070,
+   "ticket_medio": 41.08,
+   "clientes": 5430,
+   "nps": 48,
+   "nota_auditoria": 9.9
+  },
+  {
+   "loja_id": "GD-029",
+   "mes": "2026-11",
+   "faturamento": 259839,
+   "ticket_medio": 41.08,
+   "clientes": 6325,
+   "nps": 51,
+   "nota_auditoria": 9.5
+  },
+  {
+   "loja_id": "GD-030",
+   "mes": "2026-06",
+   "faturamento": 131230,
+   "ticket_medio": 35.26,
+   "clientes": 3721,
+   "nps": 51,
+   "nota_auditoria": 7.8
+  },
+  {
+   "loja_id": "GD-030",
+   "mes": "2026-07",
+   "faturamento": 131212,
+   "ticket_medio": 35.26,
+   "clientes": 3721,
+   "nps": 61,
+   "nota_auditoria": 7.7
+  },
+  {
+   "loja_id": "GD-030",
+   "mes": "2026-08",
+   "faturamento": 146219,
+   "ticket_medio": 35.26,
+   "clientes": 4146,
+   "nps": 53,
+   "nota_auditoria": 7.4
+  },
+  {
+   "loja_id": "GD-030",
+   "mes": "2026-09",
+   "faturamento": 135727,
+   "ticket_medio": 35.26,
+   "clientes": 3849,
+   "nps": 57,
+   "nota_auditoria": 7.2
+  },
+  {
+   "loja_id": "GD-030",
+   "mes": "2026-10",
+   "faturamento": 128282,
+   "ticket_medio": 35.26,
+   "clientes": 3638,
+   "nps": 54,
+   "nota_auditoria": 6.8
+  },
+  {
+   "loja_id": "GD-030",
+   "mes": "2026-11",
+   "faturamento": 152878,
+   "ticket_medio": 35.26,
+   "clientes": 4335,
+   "nps": 60,
+   "nota_auditoria": 7
+  },
+  {
+   "loja_id": "GD-031",
+   "mes": "2026-06",
+   "faturamento": 128206,
+   "ticket_medio": 31.65,
+   "clientes": 4050,
+   "nps": 70,
+   "nota_auditoria": 6.5
+  },
+  {
+   "loja_id": "GD-031",
+   "mes": "2026-07",
+   "faturamento": 125599,
+   "ticket_medio": 31.65,
+   "clientes": 3968,
+   "nps": 72,
+   "nota_auditoria": 6.1
+  },
+  {
+   "loja_id": "GD-031",
+   "mes": "2026-08",
+   "faturamento": 143193,
+   "ticket_medio": 31.65,
+   "clientes": 4524,
+   "nps": 72,
+   "nota_auditoria": 6.4
+  },
+  {
+   "loja_id": "GD-031",
+   "mes": "2026-09",
+   "faturamento": 137955,
+   "ticket_medio": 31.65,
+   "clientes": 4358,
+   "nps": 72,
+   "nota_auditoria": 6.4
+  },
+  {
+   "loja_id": "GD-032",
+   "mes": "2026-06",
+   "faturamento": 190116,
+   "ticket_medio": 40.97,
+   "clientes": 4640,
+   "nps": 72,
+   "nota_auditoria": 7.9
+  },
+  {
+   "loja_id": "GD-032",
+   "mes": "2026-07",
+   "faturamento": 203863,
+   "ticket_medio": 40.97,
+   "clientes": 4975,
+   "nps": 66,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-032",
+   "mes": "2026-08",
+   "faturamento": 174070,
+   "ticket_medio": 40.97,
+   "clientes": 4248,
+   "nps": 75,
+   "nota_auditoria": 8.6
+  },
+  {
+   "loja_id": "GD-032",
+   "mes": "2026-09",
+   "faturamento": 197035,
+   "ticket_medio": 40.97,
+   "clientes": 4809,
+   "nps": 78,
+   "nota_auditoria": 8
+  },
+  {
+   "loja_id": "GD-032",
+   "mes": "2026-10",
+   "faturamento": 200980,
+   "ticket_medio": 40.97,
+   "clientes": 4905,
+   "nps": 66,
+   "nota_auditoria": 7.7
+  },
+  {
+   "loja_id": "GD-032",
+   "mes": "2026-11",
+   "faturamento": 205187,
+   "ticket_medio": 40.97,
+   "clientes": 5008,
+   "nps": 74,
+   "nota_auditoria": 7.3
+  }
+ ],
+ "auditorias": [
+  {
+   "id": "demo-1",
+   "drive_file_id": "1FJtd-h_iAbUG0p7QpL64piC-a_zKNix4",
+   "nome_arquivo": "AUD_2026-11_GD-001_Copacabana.pdf",
+   "link": "https://drive.google.com/file/d/1FJtd-h_iAbUG0p7QpL64piC-a_zKNix4/view",
+   "loja_id": "GD-001",
+   "mes": "2026-11",
+   "nota": 7.5,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 8,
+    "atendimento": 8.7,
+    "produto": 6.5,
+    "estoque": 7.8,
+    "fachada": 7.9,
+    "equipe": 7.5
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:10:00Z"
+  },
+  {
+   "id": "demo-2",
+   "drive_file_id": "1ComRqDWPq5NOY_xClqczlO4OUe1vOgqI",
+   "nome_arquivo": "AUD_2026-11_GD-002_Ipanema.pdf",
+   "link": "https://drive.google.com/file/d/1ComRqDWPq5NOY_xClqczlO4OUe1vOgqI/view",
+   "loja_id": "GD-002",
+   "mes": "2026-11",
+   "nota": 9.5,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 8.3,
+    "atendimento": 9,
+    "produto": 9,
+    "estoque": 10,
+    "fachada": 10,
+    "equipe": 9
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:11:00Z"
+  },
+  {
+   "id": "demo-3",
+   "drive_file_id": "1njRCrQMyR7VnjRT6NhWBYLhJSYrWROs2",
+   "nome_arquivo": "AUD_2026-11_GD-003_Leblon.pdf",
+   "link": "https://drive.google.com/file/d/1njRCrQMyR7VnjRT6NhWBYLhJSYrWROs2/view",
+   "loja_id": "GD-003",
+   "mes": "2026-11",
+   "nota": 7.3,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 7.9,
+    "atendimento": 6.7,
+    "produto": 8.6,
+    "estoque": 8.2,
+    "fachada": 7.5,
+    "equipe": 7.2
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:12:00Z"
+  },
+  {
+   "id": "demo-4",
+   "drive_file_id": "1CkUUT-CjfudZzwfd3QquNFMv1MKr0v45",
+   "nome_arquivo": "AUD_2026-11_GD-004_Botafogo.pdf",
+   "link": "https://drive.google.com/file/d/1CkUUT-CjfudZzwfd3QquNFMv1MKr0v45/view",
+   "loja_id": "GD-004",
+   "mes": "2026-11",
+   "nota": 7.1,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 6.5,
+    "atendimento": 6.6,
+    "produto": 8.5,
+    "estoque": 6.8,
+    "fachada": 7.1,
+    "equipe": 8.6
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:13:00Z"
+  },
+  {
+   "id": "demo-5",
+   "drive_file_id": "18UKuzmLvxYYvNz2F36XvKMCR2BNRty6T",
+   "nome_arquivo": "AUD_2026-11_GD-005_Flamengo.pdf",
+   "link": "https://drive.google.com/file/d/18UKuzmLvxYYvNz2F36XvKMCR2BNRty6T/view",
+   "loja_id": "GD-005",
+   "mes": "2026-11",
+   "nota": 9.1,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 9.6,
+    "atendimento": 9.2,
+    "produto": 8.8,
+    "estoque": 8.2,
+    "fachada": 8.7,
+    "equipe": 9.9
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:14:00Z"
+  },
+  {
+   "id": "demo-6",
+   "drive_file_id": "1AYLU_Z65Rgm-WdPz7ht-fX3FNXMcIGJ-",
+   "nome_arquivo": "AUD_2026-11_GD-006_Laranjeiras.pdf",
+   "link": "https://drive.google.com/file/d/1AYLU_Z65Rgm-WdPz7ht-fX3FNXMcIGJ-/view",
+   "loja_id": "GD-006",
+   "mes": "2026-11",
+   "nota": 7.7,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 8.1,
+    "atendimento": 8.5,
+    "produto": 6.8,
+    "estoque": 7.8,
+    "fachada": 9,
+    "equipe": 7.5
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:15:00Z"
+  },
+  {
+   "id": "demo-7",
+   "drive_file_id": "1ixFZ5VHcgkLD4g-7j-ew3hedNd2EDiYr",
+   "nome_arquivo": "AUD_2026-11_GD-007_Tijuca.pdf",
+   "link": "https://drive.google.com/file/d/1ixFZ5VHcgkLD4g-7j-ew3hedNd2EDiYr/view",
+   "loja_id": "GD-007",
+   "mes": "2026-11",
+   "nota": 6.7,
+   "status": "Plano de ação necessário",
+   "criterios": {
+    "higiene": 7.3,
+    "atendimento": 5.6,
+    "produto": 8.1,
+    "estoque": 7,
+    "fachada": 5.9,
+    "equipe": 5.7
+   },
+   "observacoes": "Pontos abaixo do padrão nos critérios marcados em vermelho.\nFranqueado deve enviar plano de ação em até 15 dias.",
+   "criado_no_drive": "2026-12-09T22:16:00Z"
+  },
+  {
+   "id": "demo-8",
+   "drive_file_id": "1G2Ucp1a4hAiZouAnMEt4FYUAkDp2EpsZ",
+   "nome_arquivo": "AUD_2026-11_GD-008_Vila-Isabel.pdf",
+   "link": "https://drive.google.com/file/d/1G2Ucp1a4hAiZouAnMEt4FYUAkDp2EpsZ/view",
+   "loja_id": "GD-008",
+   "mes": "2026-11",
+   "nota": 9.4,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 9.6,
+    "atendimento": 9.6,
+    "produto": 8.2,
+    "estoque": 10,
+    "fachada": 10,
+    "equipe": 9.3
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:17:00Z"
+  },
+  {
+   "id": "demo-9",
+   "drive_file_id": "1NTi_ZqYzaJ-WWtVjh1EDzOv7yqN1yzO9",
+   "nome_arquivo": "AUD_2026-11_GD-009_Grajaú.pdf",
+   "link": "https://drive.google.com/file/d/1NTi_ZqYzaJ-WWtVjh1EDzOv7yqN1yzO9/view",
+   "loja_id": "GD-009",
+   "mes": "2026-11",
+   "nota": 9.3,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 8.2,
+    "atendimento": 10,
+    "produto": 9.3,
+    "estoque": 9.9,
+    "fachada": 9.3,
+    "equipe": 8.6
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:18:00Z"
+  },
+  {
+   "id": "demo-10",
+   "drive_file_id": "1VIbLmGrnGuO5OUKnvmDPfrfC5PT7zjdc",
+   "nome_arquivo": "AUD_2026-11_GD-010_Méier.pdf",
+   "link": "https://drive.google.com/file/d/1VIbLmGrnGuO5OUKnvmDPfrfC5PT7zjdc/view",
+   "loja_id": "GD-010",
+   "mes": "2026-11",
+   "nota": 9.7,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 10,
+    "atendimento": 10,
+    "produto": 8.9,
+    "estoque": 9.9,
+    "fachada": 9.4,
+    "equipe": 10
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:19:00Z"
+  },
+  {
+   "id": "demo-11",
+   "drive_file_id": "1kUf4zKpztpWUE5xaOaRPk3gwTbBNf4NV",
+   "nome_arquivo": "AUD_2026-11_GD-011_Barra-da-Tijuca.pdf",
+   "link": "https://drive.google.com/file/d/1kUf4zKpztpWUE5xaOaRPk3gwTbBNf4NV/view",
+   "loja_id": "GD-011",
+   "mes": "2026-11",
+   "nota": 8.7,
+   "status": "Conforme",
+   "criterios": {
+    "higiene": 8.7,
+    "atendimento": 9.8,
+    "produto": 9.8,
+    "estoque": 8,
+    "fachada": 9.6,
+    "equipe": 8.4
+   },
+   "observacoes": "Loja dentro do padrão da rede.\nManter a rotina de limpeza e reposição.",
+   "criado_no_drive": "2026-12-09T22:20:00Z"
+  },
+  {
+   "id": "demo-12",
+   "drive_file_id": "17sprGWD-WU9hy1t4JJsz-2krx1mBM5Im",
+   "nome_arquivo": "AUD_2026-11_GD-012_Recreio.pdf",
+   "link": "https://drive.google.com/file/d/17sprGWD-WU9hy1t4JJsz-2krx1mBM5Im/view",
+   "loja_id": "GD-012",
+   "mes": "2026-11",
+   "nota": 6.9,
+   "status": "Plano de ação necessário",
+   "criterios": {
+    "higiene": 8.2,
+    "atendimento": 6.9,
+    "produto": 7.9,
+    "estoque": 6.2,
+    "fachada": 6.3,
+    "equipe": 7.2
+   },
+   "observacoes": "Pontos abaixo do padrão nos critérios marcados em vermelho.\nFranqueado deve enviar plano de ação em até 15 dias.",
+   "criado_no_drive": "2026-12-09T22:21:00Z"
+  }
+ ],
+ "arquivos": [
+  {
+   "drive_file_id": "1FJtd-h_iAbUG0p7QpL64piC-a_zKNix4",
+   "nome": "AUD_2026-11_GD-001_Copacabana.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1FJtd-h_iAbUG0p7QpL64piC-a_zKNix4/view",
+   "loja_id": "GD-001",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:10:00Z",
+   "modificado_no_drive": "2026-12-09T22:10:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1ComRqDWPq5NOY_xClqczlO4OUe1vOgqI",
+   "nome": "AUD_2026-11_GD-002_Ipanema.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1ComRqDWPq5NOY_xClqczlO4OUe1vOgqI/view",
+   "loja_id": "GD-002",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:11:00Z",
+   "modificado_no_drive": "2026-12-09T22:11:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1njRCrQMyR7VnjRT6NhWBYLhJSYrWROs2",
+   "nome": "AUD_2026-11_GD-003_Leblon.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1njRCrQMyR7VnjRT6NhWBYLhJSYrWROs2/view",
+   "loja_id": "GD-003",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:12:00Z",
+   "modificado_no_drive": "2026-12-09T22:12:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1CkUUT-CjfudZzwfd3QquNFMv1MKr0v45",
+   "nome": "AUD_2026-11_GD-004_Botafogo.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1CkUUT-CjfudZzwfd3QquNFMv1MKr0v45/view",
+   "loja_id": "GD-004",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:13:00Z",
+   "modificado_no_drive": "2026-12-09T22:13:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "18UKuzmLvxYYvNz2F36XvKMCR2BNRty6T",
+   "nome": "AUD_2026-11_GD-005_Flamengo.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/18UKuzmLvxYYvNz2F36XvKMCR2BNRty6T/view",
+   "loja_id": "GD-005",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:14:00Z",
+   "modificado_no_drive": "2026-12-09T22:14:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1AYLU_Z65Rgm-WdPz7ht-fX3FNXMcIGJ-",
+   "nome": "AUD_2026-11_GD-006_Laranjeiras.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1AYLU_Z65Rgm-WdPz7ht-fX3FNXMcIGJ-/view",
+   "loja_id": "GD-006",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:15:00Z",
+   "modificado_no_drive": "2026-12-09T22:15:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1ixFZ5VHcgkLD4g-7j-ew3hedNd2EDiYr",
+   "nome": "AUD_2026-11_GD-007_Tijuca.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1ixFZ5VHcgkLD4g-7j-ew3hedNd2EDiYr/view",
+   "loja_id": "GD-007",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:16:00Z",
+   "modificado_no_drive": "2026-12-09T22:16:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1G2Ucp1a4hAiZouAnMEt4FYUAkDp2EpsZ",
+   "nome": "AUD_2026-11_GD-008_Vila-Isabel.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1G2Ucp1a4hAiZouAnMEt4FYUAkDp2EpsZ/view",
+   "loja_id": "GD-008",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:17:00Z",
+   "modificado_no_drive": "2026-12-09T22:17:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1NTi_ZqYzaJ-WWtVjh1EDzOv7yqN1yzO9",
+   "nome": "AUD_2026-11_GD-009_Grajaú.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1NTi_ZqYzaJ-WWtVjh1EDzOv7yqN1yzO9/view",
+   "loja_id": "GD-009",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:18:00Z",
+   "modificado_no_drive": "2026-12-09T22:18:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1VIbLmGrnGuO5OUKnvmDPfrfC5PT7zjdc",
+   "nome": "AUD_2026-11_GD-010_Méier.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1VIbLmGrnGuO5OUKnvmDPfrfC5PT7zjdc/view",
+   "loja_id": "GD-010",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:19:00Z",
+   "modificado_no_drive": "2026-12-09T22:19:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1kUf4zKpztpWUE5xaOaRPk3gwTbBNf4NV",
+   "nome": "AUD_2026-11_GD-011_Barra-da-Tijuca.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/1kUf4zKpztpWUE5xaOaRPk3gwTbBNf4NV/view",
+   "loja_id": "GD-011",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:20:00Z",
+   "modificado_no_drive": "2026-12-09T22:20:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "17sprGWD-WU9hy1t4JJsz-2krx1mBM5Im",
+   "nome": "AUD_2026-11_GD-012_Recreio.pdf",
+   "tipo": "application/pdf",
+   "pasta": "3. Auditorias",
+   "link": "https://drive.google.com/file/d/17sprGWD-WU9hy1t4JJsz-2krx1mBM5Im/view",
+   "loja_id": "GD-012",
+   "mes": "2026-11",
+   "criado_no_drive": "2026-12-09T22:21:00Z",
+   "modificado_no_drive": "2026-12-09T22:21:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1v0d-oeQi3v5B0_ZQwrZpMXc6wnPA4wCA",
+   "nome": "1. Base da Rede Grão Dourado.xlsx",
+   "tipo": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "pasta": "(raiz)",
+   "link": "https://drive.google.com/file/d/1v0d-oeQi3v5B0_ZQwrZpMXc6wnPA4wCA/view",
+   "loja_id": null,
+   "mes": null,
+   "criado_no_drive": "2026-12-09T21:50:00Z",
+   "modificado_no_drive": "2026-12-09T21:50:00Z",
+   "sincronizado_em": null
+  },
+  {
+   "drive_file_id": "1ZYsto-9qx7apTP6ts4cC1cTWUh4OmH6n",
+   "nome": "2. Indicadores mensais.xlsx",
+   "tipo": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "pasta": "(raiz)",
+   "link": "https://drive.google.com/file/d/1ZYsto-9qx7apTP6ts4cC1cTWUh4OmH6n/view",
+   "loja_id": null,
+   "mes": null,
+   "criado_no_drive": "2026-12-10T15:00:00Z",
+   "modificado_no_drive": "2026-12-10T15:00:00Z",
+   "sincronizado_em": null
+  }
+ ]
+}

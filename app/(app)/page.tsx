@@ -1,0 +1,385 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { Espectro } from '@/components/espectro';
+import { Icone } from '@/components/icone';
+import { Delta, NomeLoja, rotuloSituacao, Situacao, Sparkline, Vazio } from '@/components/pecas';
+import {
+  dominioNotas,
+  emRisco,
+  MARGEM_RISCO,
+  PADRAO,
+  piorCriterio,
+  resumirRede,
+  statusDaNota,
+  tendencia,
+  tipoSituacao,
+  type LojaResumo,
+} from '@/lib/calculos';
+import { carregarDados } from '@/lib/dados';
+import { mesCurto, nomeMes, nomeMesAno, nota as fmtNota, ordenar, plural } from '@/lib/formato';
+import { obterSessao } from '@/lib/sessao';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const sessao = await obterSessao();
+  return { title: sessao?.tipo === 'franqueado' ? 'Minhas lojas' : 'Visão da rede' };
+}
+
+const COLUNAS = ['nota', 'variacao', 'loja', 'franqueado', 'consultor'] as const;
+type Coluna = (typeof COLUNAS)[number];
+type Direcao = 'asc' | 'desc';
+// primeira ordem de cada coluna: melhor nota primeiro, maior queda primeiro, nomes de A a Z
+const DIRECAO_INICIAL: Record<Coluna, Direcao> = { nota: 'desc', variacao: 'asc', loja: 'asc', franqueado: 'asc', consultor: 'asc' };
+
+const COMPARAR: Record<Coluna, (a: LojaResumo, b: LojaResumo) => number> = {
+  nota: (a, b) => b.posicao! - a.posicao!, // posição 1 = maior nota
+  variacao: (a, b) => (a.variacao ?? 0) - (b.variacao ?? 0),
+  loja: (a, b) => ordenar(a.bairro, b.bairro),
+  franqueado: (a, b) => ordenar(a.franqueado, b.franqueado),
+  consultor: (a, b) => ordenar(a.consultor ?? '', b.consultor ?? ''),
+};
+
+const umaCasa = (v: number) => Math.round(v * 10) / 10;
+
+function periodo(primeiro: string, ultimo: string) {
+  if (primeiro === ultimo) return `Notas de auditoria de ${nomeMesAno(ultimo)}.`;
+  const mesmoAno = primeiro.slice(0, 4) === ultimo.slice(0, 4);
+  return `Notas de auditoria de ${mesmoAno ? nomeMes(primeiro) : nomeMesAno(primeiro)} a ${nomeMesAno(ultimo)}.`;
+}
+
+export default async function PaginaRede({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sessao = await obterSessao();
+  if (!sessao?.tipo) return null; // o layout já cuida de quem não entrou ou não tem perfil
+  const dados = await carregarDados(sessao);
+  const rede = resumirRede(dados);
+  const ehPrisma = sessao.tipo === 'prisma';
+  const total = rede.lojas.length;
+
+  // franqueado de uma loja só vai direto para a página dela
+  if (!ehPrisma && total === 1) redirect(`/lojas/${encodeURIComponent(rede.lojas[0].id)}`);
+
+  const titulo = ehPrisma ? 'Visão da rede' : 'Minhas lojas';
+
+  if (!total) {
+    return (
+      <>
+        <header className="pagina-topo">
+          <h1>{titulo}</h1>
+        </header>
+        <Vazio
+          titulo={dados.falhas.includes('lojas') ? 'O banco ainda não tem a tabela de lojas' : 'Nenhuma loja para mostrar'}
+          texto={
+            dados.falhas.includes('lojas')
+              ? 'O site entrou no banco, mas a tabela de lojas não respondeu. Assim que as tabelas forem criadas no Supabase, a rede aparece aqui sozinha.'
+              : ehPrisma
+                ? 'A tabela de lojas está vazia. Quando as lojas forem cadastradas no banco, o ranking aparece aqui.'
+                : 'A sua conta ainda não tem lojas ligadas a ela. Peça à equipe Prisma para conferir o nome do franqueado no seu perfil.'
+          }
+        />
+      </>
+    );
+  }
+
+  const mes = rede.mesAtual;
+  const mesAnt = rede.mesAnterior;
+  const todosMeses = [...new Set(rede.lojas.flatMap((l) => l.serie.map((p) => p.mes)))].sort();
+  const dominio = dominioNotas(rede.lojas.flatMap((l) => l.serie.map((p) => p.nota)));
+  const ranqueadas = rede.lojas.filter((l) => l.posicao !== null).sort((a, b) => a.posicao! - b.posicao!);
+  const semNota = rede.lojas.filter((l) => l.posicao === null).sort((a, b) => a.id.localeCompare(b.id));
+  const risco = rede.lojas.filter(emRisco).sort((a, b) => a.atual!.nota - b.atual!.nota || a.id.localeCompare(b.id));
+  const padraoTexto = fmtNota.format(PADRAO);
+
+  // ---- frase da métrica ----
+  let comparacao = '';
+  if (rede.media !== null && rede.mediaAnterior !== null && mesAnt) {
+    const dif = umaCasa(umaCasa(rede.media) - umaCasa(rede.mediaAnterior));
+    comparacao =
+      dif === 0
+        ? `Igual a ${nomeMes(mesAnt)}.`
+        : `${dif > 0 ? 'Subiu' : 'Caiu'} ${fmtNota.format(Math.abs(dif))} desde ${nomeMes(mesAnt)}.`;
+  }
+  let cobertura = `${rede.comNotaNoMes} de ${plural(total, 'loja auditada', 'lojas auditadas')}`;
+  if (semNota.length === 1) {
+    const s = semNota[0];
+    cobertura += `; a ${s.id} ${/reforma/i.test(s.status ?? '') ? 'está em reforma' : 'ficou sem auditoria no mês'}`;
+  } else if (semNota.length > 1) {
+    cobertura += `; ${semNota.length} ficaram sem auditoria no mês`;
+  }
+
+  // ---- ordenação da tabela (guardada no endereço) ----
+  const sp = await searchParams;
+  const coluna: Coluna = COLUNAS.find((c) => c === sp.ordem) ?? 'nota';
+  const direcao: Direcao = sp.dir === 'asc' || sp.dir === 'desc' ? sp.dir : DIRECAO_INICIAL[coluna];
+  const linhas = [...ranqueadas].sort(
+    (a, b) => (direcao === 'asc' ? 1 : -1) * COMPARAR[coluna](a, b) || a.posicao! - b.posicao!,
+  );
+
+  const hrefOrdem = (c: Coluna) => {
+    const d: Direcao = c === coluna ? (direcao === 'asc' ? 'desc' : 'asc') : DIRECAO_INICIAL[c];
+    return c === 'nota' && d === 'desc' ? '/' : `/?ordem=${c}&dir=${d}`;
+  };
+  const Th = ({ c, rotulo, className }: { c: Coluna; rotulo: string; className?: string }) => (
+    <th
+      scope="col"
+      className={className}
+      aria-sort={c === coluna ? (direcao === 'asc' ? 'ascending' : 'descending') : undefined}
+    >
+      <Link href={hrefOrdem(c)} scroll={false} className="th-ordem" title={`Ordenar por ${rotulo.toLowerCase()}`}>
+        {rotulo}
+        <Icone nome={c === coluna ? (direcao === 'asc' ? 'sobe' : 'desce') : 'ordenar'} className="ic-p" />
+      </Link>
+    </th>
+  );
+
+  const motivo = (l: LojaResumo) => {
+    const partes: string[] = [];
+    if (ehPrisma) partes.push(l.franqueado);
+    const pior = piorCriterio(l.atual?.auditoria ?? null);
+    if (pior && pior.nota < PADRAO) partes.push(`pior critério: ${pior.rotulo.toLowerCase()} ${fmtNota.format(pior.nota)}`);
+    const t = mesAnt ? tendencia(l, mesCurto(mesAnt)) : null;
+    if (t) partes.push(t);
+    return partes.join('; ');
+  };
+
+  const situacaoDe = (l: LojaResumo) => {
+    if (l.situacao === 'sem-nota') {
+      const motivoSem = /reforma/i.test(l.status ?? '') ? 'Em reforma' : 'Sem auditoria no mês';
+      const ultima = l.atual ? `última nota ${fmtNota.format(l.atual.nota)} em ${mesCurto(l.atual.mes)}` : '';
+      return {
+        tipo: 'sem' as const,
+        texto: l.atual ? `${motivoSem}; ${ultima}` : 'Sem nota',
+        curto: l.atual ? motivoSem : 'Sem nota',
+        detalhe: ultima,
+      };
+    }
+    const status = statusDaNota(l.atual);
+    const tipo = tipoSituacao(status, l.atual!.nota);
+    const texto = rotuloSituacao(tipo, status);
+    return { tipo, texto, curto: texto, detalhe: '' };
+  };
+
+  const spark = (l: LojaResumo) =>
+    l.serie.length > 1 ? (
+      <Sparkline
+        valores={l.serie.map((p) => p.nota)}
+        escala={dominio}
+        descricao={`Nota de ${mesCurto(l.serie[0].mes)} a ${mesCurto(l.serie.at(-1)!.mes)}: de ${fmtNota.format(l.serie[0].nota)} para ${fmtNota.format(l.serie.at(-1)!.nota)}`}
+      />
+    ) : null;
+
+  const mostraEspectro = ranqueadas.length >= 8;
+  const nAbaixo = rede.abaixo.length;
+  const nNoPadrao = ranqueadas.length - nAbaixo;
+
+  return (
+    <>
+      <header className="pagina-topo">
+        <h1>{titulo}</h1>
+        <p className="apoio">
+          {ehPrisma ? `Rede Grão Dourado, ${plural(total, 'loja', 'lojas')}.` : `${plural(total, 'loja', 'lojas')} da rede Grão Dourado.`}{' '}
+          {todosMeses.length ? periodo(todosMeses[0], todosMeses.at(-1)!) : 'Ainda sem notas de auditoria.'}
+        </p>
+      </header>
+
+      {dados.falhas.length > 0 && (
+        <p className="aviso" data-tipo="atencao" style={{ marginTop: 24, marginBottom: 0 }}>
+          <Icone nome="alerta" />
+          <span>
+            O banco não respondeu em: {dados.falhas.join(', ')}. O que aparece abaixo pode estar incompleto; o site tenta de novo
+            a cada minuto.
+          </span>
+        </p>
+      )}
+
+      <div className="resumo" data-simples={risco.length ? undefined : ''}>
+        <section className="resumo-metrica" aria-labelledby="rot-metrica">
+          <p className="rot" id="rot-metrica">
+            {mes
+              ? `Nota média ${ehPrisma ? 'da rede' : 'das suas lojas'} em ${nomeMes(mes)}`
+              : `Nota média ${ehPrisma ? 'da rede' : 'das suas lojas'}`}
+          </p>
+          {rede.media !== null ? (
+            <p className="metrica">{fmtNota.format(rede.media)}</p>
+          ) : (
+            <p className="metrica" data-sem="">
+              sem nota
+            </p>
+          )}
+          <p className="metrica-sub">
+            {rede.media !== null ? (
+              <>
+                {comparacao && <b>{comparacao} </b>}
+                {cobertura}.
+              </>
+            ) : (
+              'Nenhuma auditoria foi lançada ainda. Quando o bot ler o primeiro PDF do Drive, a nota aparece aqui.'
+            )}
+          </p>
+
+          {mostraEspectro && mes && (
+            <Espectro
+              pontos={ranqueadas.map((l) => ({
+                id: l.id,
+                bairro: l.bairro,
+                nota: l.atual!.nota,
+                texto: fmtNota.format(l.atual!.nota),
+                abaixo: l.situacao === 'abaixo',
+              }))}
+              dominio={dominio}
+              padrao={PADRAO}
+              rotuloAbaixo={nAbaixo ? `${nAbaixo} abaixo do padrão` : null}
+              rotuloNoPadrao={nNoPadrao ? `${nNoPadrao} no padrão (${padraoTexto} ou mais)` : null}
+              descricao={`Distribuição das notas de ${nomeMes(mes)}: ${plural(nAbaixo, 'loja', 'lojas', 'nenhuma loja')} abaixo de ${padraoTexto} e ${nNoPadrao} no padrão. Os valores de cada loja estão na tabela do ranking.`}
+            />
+          )}
+        </section>
+
+        <section className="resumo-acao bloco" aria-labelledby="t-acao">
+          {nAbaixo ? (
+            <>
+              <h2 id="t-acao">
+                Precisa de ação: {plural(nAbaixo, 'loja', 'lojas')} abaixo de {padraoTexto}
+              </h2>
+              <p className="bloco-sub">
+                {ehPrisma
+                  ? 'Pedir plano de ação ao franqueado. Da pior para a melhor nota.'
+                  : 'A auditoria pede um plano de ação. Abra a loja para ver os critérios.'}
+              </p>
+              <ul className="acoes">
+                {rede.abaixo.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/lojas/${encodeURIComponent(l.id)}`}>
+                      <span className="acoes-nome">
+                        <NomeLoja id={l.id} bairro={l.bairro} />
+                      </span>
+                      <span className="acoes-nota" data-abaixo="">
+                        <Icone nome="abaixo" className="ic-p" />
+                        <span className="so-leitor">abaixo do padrão, nota</span>
+                        {fmtNota.format(l.atual!.nota)}
+                      </span>
+                      <span className="acoes-motivo">{motivo(l)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <h2 id="t-acao">Precisa de ação: nenhuma loja</h2>
+              <p className="tudo-certo">
+                <Icone nome="ok" />
+                <span>
+                  {mes
+                    ? `Nenhuma loja ficou abaixo de ${padraoTexto} em ${nomeMes(mes)}.`
+                    : 'Ainda não há notas para comparar com o padrão.'}
+                </span>
+              </p>
+            </>
+          )}
+        </section>
+
+        {risco.length > 0 && (
+          <section className="resumo-olho bloco" aria-labelledby="t-olho">
+            <h2 id="t-olho">De olho: {plural(risco.length, 'loja', 'lojas')} no padrão, mas em queda</h2>
+            <p className="bloco-sub">
+              Caíram 2 meses seguidos ou mais e estão a menos de {MARGEM_RISCO} ponto do padrão {padraoTexto}.
+            </p>
+            <ul className="acoes" data-colunas="">
+              {risco.map((l) => (
+                <li key={l.id}>
+                  <Link href={`/lojas/${encodeURIComponent(l.id)}`}>
+                    <span className="acoes-nome">
+                      <NomeLoja id={l.id} bairro={l.bairro} />
+                    </span>
+                    <span className="acoes-nota">{fmtNota.format(l.atual!.nota)}</span>
+                    <span className="acoes-motivo">{motivo(l)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <section className="secao" aria-labelledby="t-ranking">
+        <div className="secao-topo">
+          <h2 id="t-ranking">
+            {mes ? (ehPrisma ? `Ranking de ${nomeMes(mes)}` : `Suas lojas em ${nomeMes(mes)}`) : 'Lojas'}
+          </h2>
+          <p className="apoio pequeno">Abra a loja para ver o histórico de notas e os PDFs das auditorias.</p>
+        </div>
+
+        <div className="tabela" data-vira-lista="">
+          <table>
+            <thead>
+              <tr>
+                {ehPrisma && (
+                  <th scope="col" className="num">
+                    <abbr title="Posição no ranking pela nota do mês">#</abbr>
+                  </th>
+                )}
+                <Th c="loja" rotulo="Loja" />
+                {ehPrisma && <Th c="franqueado" rotulo="Franqueado" />}
+                <Th c="consultor" rotulo="Consultor" className="col-consultor" />
+                <Th c="nota" rotulo={mes ? `Nota ${mesCurto(mes)}` : 'Nota'} className="num" />
+                <Th c="variacao" rotulo={mesAnt ? `vs ${mesCurto(mesAnt)}` : 'Variação'} className="num" />
+                <th scope="col" className="col-spark">
+                  {todosMeses.length > 1 ? `${mesCurto(todosMeses[0])} a ${mesCurto(todosMeses.at(-1)!)}` : 'Histórico'}
+                </th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...linhas, ...semNota].map((l) => {
+                const s = situacaoDe(l);
+                const temNota = l.situacao !== 'sem-nota';
+                return (
+                  <tr key={l.id}>
+                    {ehPrisma && <td className="pos num">{l.posicao ?? ''}</td>}
+                    <td>
+                      <Link href={`/lojas/${encodeURIComponent(l.id)}`} className="celula-link">
+                        <NomeLoja id={l.id} bairro={l.bairro} />
+                      </Link>
+                    </td>
+                    {ehPrisma && <td>{l.franqueado}</td>}
+                    <td className="col-consultor">{l.consultor}</td>
+                    <td className="num forte">{temNota ? fmtNota.format(l.atual!.nota) : ''}</td>
+                    <td className="num">{temNota ? <Delta valor={l.variacao} /> : ''}</td>
+                    <td className="col-spark">{spark(l)}</td>
+                    <td>
+                      <Situacao tipo={s.tipo} texto={s.texto} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <ul className="lista-cel">
+          {[...linhas, ...semNota].map((l) => {
+            const s = situacaoDe(l);
+            return (
+              <li key={l.id}>
+                <Link href={`/lojas/${encodeURIComponent(l.id)}`}>
+                  <span className="lista-nome">
+                    <NomeLoja id={l.id} bairro={l.bairro} />
+                  </span>
+                  <span className="lista-nota">{l.situacao !== 'sem-nota' ? fmtNota.format(l.atual!.nota) : ''}</span>
+                  <span className="lista-sub">
+                    {[ehPrisma ? l.franqueado : l.consultor ? `Consultoria de ${l.consultor}` : '', s.detalhe].filter(Boolean).join('; ')}
+                  </span>
+                  <Situacao tipo={s.tipo} texto={s.curto} className="lista-st" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
+  );
+}
