@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olho da senha: opção 5 com a fonte do e-mail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Mesmos tokens do site (app/globals.css) */
+:root {
+  --font-text: 'IBM Plex Sans', system-ui, sans-serif;
+  --bg: oklch(98.2% 0.004 255);
+  --ink: oklch(23% 0.03 260);
+  --accent: oklch(48% 0.19 262);
+  --surface-1: oklch(96% 0.006 255);
+  --surface-2: oklch(93.5% 0.008 255);
+  --text-1: var(--ink);
+  --text-2: oklch(42% 0.025 260);
+  --text-3: oklch(50% 0.02 260);
+  --border: oklch(23% 0.03 260 / 0.12);
+  --border-forte: oklch(23% 0.03 260 / 0.28);
+  --radius: 4px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 14px/1.5 var(--font-text); color: var(--text-1); background: var(--bg); }
+h1, h2, p, figure { margin: 0; }
+main { max-width: 1180px; margin: 0 auto; padding: 48px 32px 64px; display: grid; gap: 8px; }
+.topo { display: grid; gap: 4px; margin-bottom: 24px; }
+.topo h1 { font-size: 24px; line-height: 1.2; font-weight: 600; }
+.topo p { color: var(--text-2); max-width: 72ch; }
+
+.linha { display: grid; grid-template-columns: 260px 1fr 1fr; gap: 24px 48px; align-items: start; padding: 28px 0; border-top: 1px solid var(--border); }
+.linha h2 { font-size: 16px; font-weight: 600; }
+.linha .desc p { color: var(--text-2); margin-top: 4px; }
+.cabecalho { display: grid; grid-template-columns: 260px 1fr 1fr; gap: 48px; }
+.cabecalho span { font-size: 13px; font-weight: 600; color: var(--text-2); }
+
+.form { display: grid; gap: 16px; max-width: 384px; }
+.campo { display: grid; gap: 4px; }
+.campo label { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.campo input {
+  width: 100%; min-height: 44px; padding: 0 12px;
+  font: 400 16px/1.5 var(--font-text); color: var(--text-1);
+  border: 1px solid var(--border-forte); border-radius: var(--radius); background: var(--bg);
+}
+.senha { position: relative; }
+.senha input { padding-right: 52px; }
+.senha input::-ms-reveal { display: none; }
+/* escondida: as bolinhas ganham o espaço que faltava para ocupar o mesmo comprimento da senha */
+.senha:not([data-visivel]) input { letter-spacing: var(--espaco, 0px); }
+
+.olho {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
+  display: grid; place-items: center; padding: 0; border: 0; background: none;
+  color: var(--text-3); cursor: pointer; border-radius: var(--radius); --fundo: var(--bg);
+}
+.olho::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; transition: background-color 150ms var(--ease-out); }
+.olho:hover { color: var(--text-1); --fundo: var(--surface-2); }
+.olho:hover::before { background: var(--surface-2); }
+.olho:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.olho svg { position: relative; width: 20px; height: 20px; }
+.risco, .corte { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 200ms var(--ease-out), stroke 150ms var(--ease-out); }
+.corte { stroke: var(--fundo); stroke-width: 5; }
+.senha[data-visivel] .risco, .senha[data-visivel] .corte { stroke-dashoffset: 0; }
+
+/* prova do comprimento: os dois estados um sobre o outro, com a régua no fim da senha */
+.prova { position: relative; display: grid; gap: 8px; max-width: 384px; }
+.prova .regua { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1.5px dashed var(--accent); pointer-events: none; }
+.prova .regua span { position: absolute; top: 100%; left: 0; translate: -50% 4px; font-size: 12px; color: var(--accent); white-space: nowrap; }
+.prova .olho { pointer-events: none; }
+.prova label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 900px) {
+  .linha, .cabecalho { grid-template-columns: 1fr; gap: 16px; }
+  .cabecalho { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="topo">
+    <h1>Opção 5 com a fonte do e-mail</h1>
+    <p>O campo de senha usa a mesma fonte do e-mail. Com a senha escondida, as bolinhas se espaçam para ocupar o mesmo comprimento da senha; ao clicar no olho, as letras aparecem no mesmo trecho e o olho ganha o risco. Senhas de exemplo: Forno#27 e Padaria2026!.</p>
+  </div>
+
+  <div class="cabecalho"><span></span><span>Antes de clicar (senha escondida)</span><span>Depois de clicar (senha à mostra)</span></div>
+
+  <section class="linha">
+    <div class="desc">
+      <h2>Login, senha curta</h2>
+      <p>E-mail e senha na mesma fonte.</p>
+    </div>
+    <figure data-estado="antes" data-senha="Forno#27"></figure>
+    <figure data-estado="depois" data-senha="Forno#27"></figure>
+  </section>
+
+  <section class="linha">
+    <div class="desc">
+      <h2>Senha mais longa</h2>
+      <p>O espaço entre as bolinhas se ajusta a cada letra digitada.</p>
+    </div>
+    <figure data-estado="antes" data-senha="Padaria2026!"></figure>
+    <figure data-estado="depois" data-senha="Padaria2026!"></figure>
+  </section>
+
+  <section class="linha">
+    <div class="desc">
+      <h2>Mesmo comprimento</h2>
+      <p>Em cima a senha escondida, embaixo à mostra. A linha azul marca onde a senha termina: as bolinhas terminam no mesmo ponto.</p>
+    </div>
+    <div class="prova" data-senha="Forno#27"></div>
+    <div class="prova" data-senha="Padaria2026!"></div>
+  </section>
+</main>
+
+<script>
+const svgOlho = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/><path class="corte" pathLength="1" d="m3 3 18 18"/><path class="risco" pathLength="1" d="m3 3 18 18"/></svg>`;
+let n = 0;
+const campoSenha = (senha, visivel) => {
+  const id = 'senha-' + ++n;
+  return `<div class="campo">
+      <label for="${id}">Senha</label>
+      <div class="senha"${visivel ? ' data-visivel' : ''}>
+        <input id="${id}" type="${visivel ? 'text' : 'password'}" value="${senha}" autocomplete="off" spellcheck="false">
+        <button type="button" class="olho" aria-label="Mostrar senha" aria-pressed="${visivel}">${svgOlho}</button>
+      </div>
+    </div>`;
+};
+document.querySelectorAll('figure').forEach((fig) => {
+  const id = 'email-' + ++n;
+  fig.innerHTML = `<div class="form">
+      <div class="campo"><label for="${id}">E-mail</label><input id="${id}" type="email" value="nome@exemplo.com" autocomplete="off"></div>
+      ${campoSenha(fig.dataset.senha, fig.dataset.estado === 'depois')}
+    </div>`;
+});
+document.querySelectorAll('.prova').forEach((p) => {
+  p.innerHTML = campoSenha(p.dataset.senha, false) + campoSenha(p.dataset.senha, true) + '<div class="regua"><span>fim da senha</span></div>';
+  p.querySelectorAll('label').forEach((l, i) => (l.textContent = i ? 'Senha à mostra' : 'Senha escondida'));
+});
+
+// ---- o ajuste: quanto espaço cada bolinha precisa para a fileira ter o comprimento da senha
+// A bolinha é medida uma vez, com o mesmo desenho que o navegador usa no campo de senha.
+let larguraBolinha = null;
+function medirBolinha(fonte) {
+  if (!CSS.supports('-webkit-text-security', 'disc')) return 0; // navegador sem suporte: fica como hoje
+  const s = document.createElement('span');
+  s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;-webkit-text-security:disc;font:' + fonte;
+  s.textContent = 'x'.repeat(20);
+  document.body.append(s);
+  const w = s.getBoundingClientRect().width / 20;
+  s.remove();
+  return w;
+}
+const regua = document.createElement('canvas').getContext('2d');
+function ajustar(input) {
+  const estilo = getComputedStyle(input);
+  const fonte = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+  if (larguraBolinha === null) larguraBolinha = medirBolinha(fonte);
+  const letras = [...input.value].length;
+  if (!letras || !larguraBolinha) return input.style.removeProperty('--espaco');
+  regua.font = fonte;
+  const texto = regua.measureText(input.value).width;
+  // nunca menos que -2 px, para as bolinhas não encostarem numa senha só de letras finas (iiii)
+  const espaco = Math.max(-2, (texto - letras * larguraBolinha) / letras);
+  input.style.setProperty('--espaco', espaco.toFixed(2) + 'px');
+}
+
+document.fonts.ready.then(() => {
+  document.querySelectorAll('.senha input').forEach(ajustar);
+  // régua: onde termina a senha à mostra
+  document.querySelectorAll('.prova').forEach((p) => {
+    const mostra = p.querySelectorAll('.senha input')[1];
+    const estilo = getComputedStyle(mostra);
+    regua.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+    const fim = mostra.offsetLeft + parseFloat(estilo.paddingLeft) + parseFloat(estilo.borderLeftWidth) + regua.measureText(mostra.value).width;
+    p.querySelector('.regua').style.left = fim + 'px';
+  });
+  document.body.dataset.pronto = '1';
+});
+document.addEventListener('input', (e) => e.target.matches('.senha input') && ajustar(e.target));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.olho');
+  if (!b) return;
+  const caixa = b.closest('.senha');
+  const input = caixa.querySelector('input');
+  const mostrar = input.type === 'password';
+  input.type = mostrar ? 'text' : 'password';
+  caixa.toggleAttribute('data-visivel', mostrar);
+  b.setAttribute('aria-pressed', String(mostrar));
+  ajustar(input);
+});
+</script>
+</body>
+</html>

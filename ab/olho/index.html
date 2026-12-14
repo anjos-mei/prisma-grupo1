@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olho da senha: 5 opções</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Mesmos tokens do site (app/globals.css, direção A "Painel técnico") */
+:root {
+  --font-text: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --bg: oklch(98.2% 0.004 255);
+  --ink: oklch(23% 0.03 260);
+  --accent: oklch(48% 0.19 262);
+  --surface-1: oklch(96% 0.006 255);
+  --surface-2: oklch(93.5% 0.008 255);
+  --text-1: var(--ink);
+  --text-2: oklch(42% 0.025 260);
+  --text-3: oklch(50% 0.02 260);
+  --border: oklch(23% 0.03 260 / 0.12);
+  --border-forte: oklch(23% 0.03 260 / 0.28);
+  --radius: 4px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 14px/1.5 var(--font-text); color: var(--text-1); background: var(--bg); }
+h1, h2, p, figure { margin: 0; }
+main { max-width: 1240px; margin: 0 auto; padding: 48px 32px 64px; display: grid; gap: 8px; }
+.topo { display: grid; gap: 4px; margin-bottom: 24px; }
+.topo h1 { font-size: 24px; line-height: 1.2; font-weight: 600; }
+.topo p { color: var(--text-2); max-width: 70ch; }
+
+.opcao { display: grid; grid-template-columns: 280px 1fr 1fr; gap: 24px 48px; align-items: start; padding: 28px 0; border-top: 1px solid var(--border); }
+.opcao h2 { font-size: 16px; font-weight: 600; }
+.opcao .desc p { color: var(--text-2); margin-top: 4px; }
+.coluna-titulo { font-size: 12px; font-weight: 500; color: var(--text-3); margin-bottom: 8px; }
+.cabecalho { display: grid; grid-template-columns: 280px 1fr 1fr; gap: 48px; }
+.cabecalho span { font-size: 13px; font-weight: 600; color: var(--text-2); }
+
+/* campo igual ao do login */
+.campo { display: grid; gap: 4px; max-width: 384px; }
+.campo label { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.senha { position: relative; }
+.senha input {
+  width: 100%; min-height: 44px; padding: 0 52px 0 12px;
+  font: 400 16px/1.5 var(--font-text); color: var(--text-1);
+  border: 1px solid var(--border-forte); border-radius: var(--radius); background: var(--bg);
+}
+.senha input:hover { border-color: var(--text-3); }
+.senha input::-ms-reveal { display: none; } /* o Edge desenha um olho próprio: escondido para não ficar dois */
+
+/* botão de ícone: alvo de 44 x 44, o fundo do hover é um círculo menor */
+.olho {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
+  display: grid; place-items: center; padding: 0; border: 0; background: none;
+  color: var(--text-3); cursor: pointer; border-radius: var(--radius);
+}
+.olho::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: transparent; transition: background-color 150ms var(--ease-out); }
+.olho:hover { color: var(--text-1); }
+.olho:hover::before { background: var(--surface-2); }
+.olho:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.olho svg { position: relative; width: 20px; height: 20px; grid-area: 1 / 1; }
+.olho svg, .rotulo > span { transition: opacity 160ms var(--ease-out), scale 160ms var(--ease-out), filter 160ms var(--ease-out); }
+
+/* troca de ícone com desfoque (skill design-site, M11) */
+.senha .depois { opacity: 0; scale: .8; filter: blur(4px); }
+.senha[data-visivel] .antes { opacity: 0; scale: .8; filter: blur(4px); }
+.senha[data-visivel] .depois { opacity: 1; scale: 1; filter: none; }
+
+/* 3: olho com palavra */
+.op3 .senha input { padding-right: 112px; }
+.op3 .olho { width: auto; padding: 0 12px; }
+.op3 .olho::before { inset: 6px 4px; border-radius: var(--radius); }
+.op3 .rotulo { position: relative; display: grid; grid-template-columns: 20px auto; align-items: center; gap: 6px; font: 500 13px/1 var(--font-text); }
+.op3 .rotulo > span { grid-area: 1 / 2; }
+.op3 .rotulo > svg { grid-area: 1 / 1; }
+
+/* 4: botão colado ao campo */
+.op4 .senha { display: flex; border: 1px solid var(--border-forte); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
+.op4 .senha:hover { border-color: var(--text-3); }
+.op4 .senha input { border: 0; min-height: 42px; padding-right: 12px; background: transparent; }
+.op4 .senha input:focus { outline: none; }
+.op4 .senha:focus-within { outline: 2px solid var(--ink); outline-offset: 1px; }
+.op4 .olho { position: relative; flex: none; height: auto; border-radius: 0; border-left: 1px solid var(--border); background: var(--surface-1); color: var(--text-2); }
+.op4 .olho::before { display: none; }
+.op4 .olho:hover { background: var(--surface-2); }
+.op4 .senha[data-visivel] .olho { background: var(--surface-2); color: var(--text-1); }
+
+/* 5: o risco é desenhado e as letras ficam no lugar dos pontos (fonte mono) */
+.op5 .senha input { font-family: var(--font-mono); letter-spacing: 0.02em; }
+.op5 .olho { --fundo: var(--bg); }
+.op5 .olho:hover { --fundo: var(--surface-2); }
+.op5 .risco, .op5 .corte { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 200ms var(--ease-out); }
+.op5 .corte { stroke: var(--fundo); stroke-width: 5; transition: stroke-dashoffset 200ms var(--ease-out), stroke 150ms var(--ease-out); }
+.op5 .senha[data-visivel] .risco, .op5 .senha[data-visivel] .corte { stroke-dashoffset: 0; }
+
+.indica { margin-top: 8px; font-size: 12px; color: var(--text-3); }
+
+@media (max-width: 900px) {
+  .opcao, .cabecalho { grid-template-columns: 1fr; gap: 16px; }
+  .cabecalho { display: none; }
+  .coluna-titulo { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="topo">
+    <h1>Olho da senha: 5 opções</h1>
+    <p>Cada linha mostra o campo de senha do login antes e depois do clique no olho, com o estilo do site. Senha de exemplo: Forno#27. Dá para clicar nos olhos para testar.</p>
+  </div>
+
+  <div class="cabecalho"><span></span><span>Antes de clicar (senha escondida)</span><span>Depois de clicar (senha à mostra)</span></div>
+
+  <!-- 1 -->
+  <section class="opcao op1">
+    <div class="desc">
+      <h2>1. Olho e olho riscado</h2>
+      <p>O mais comum (Google, bancos, Gov.br). O olho aberto chama para ver; depois do clique, o olho riscado esconde de novo.</p>
+    </div>
+    <figure data-estado="antes"></figure>
+    <figure data-estado="depois"></figure>
+  </section>
+
+  <!-- 2 -->
+  <section class="opcao op2">
+    <div class="desc">
+      <h2>2. Olho fechado e olho aberto</h2>
+      <p>O ícone mostra o estado da senha: fechado com cílios enquanto ela está escondida, aberto quando aparece.</p>
+    </div>
+    <figure data-estado="antes"></figure>
+    <figure data-estado="depois"></figure>
+  </section>
+
+  <!-- 3 -->
+  <section class="opcao op3">
+    <div class="desc">
+      <h2>3. Olho com a palavra</h2>
+      <p>"Mostrar" vira "Ocultar". Ninguém precisa adivinhar o que o ícone faz, mas ocupa mais espaço dentro do campo.</p>
+    </div>
+    <figure data-estado="antes"></figure>
+    <figure data-estado="depois"></figure>
+  </section>
+
+  <!-- 4 -->
+  <section class="opcao op4">
+    <div class="desc">
+      <h2>4. Botão colado ao campo</h2>
+      <p>O olho sai da área de digitação e vira um quadrado à direita, com fundo cinza. Ligado, o fundo escurece.</p>
+    </div>
+    <figure data-estado="antes"></figure>
+    <figure data-estado="depois"></figure>
+  </section>
+
+  <!-- 5 -->
+  <section class="opcao op5">
+    <div class="desc">
+      <h2>5. Olho que se risca, letras no lugar dos pontos</h2>
+      <p>O risco é desenhado no clique e o campo usa a fonte de largura fixa do site: cada letra aparece onde estava o seu ponto, e "l", "1" e "I" ficam fáceis de distinguir.</p>
+    </div>
+    <figure data-estado="antes"></figure>
+    <figure data-estado="depois"></figure>
+  </section>
+</main>
+
+<script>
+// Ícones Lucide, traço 1,75, como o resto do site
+const svg = (p, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const OLHO = '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>';
+const OLHO_RISCADO = '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>';
+const OLHO_FECHADO = '<path d="m15 18-.722-3.25"/><path d="M2 8a10.645 10.645 0 0 0 20 0"/><path d="m20 15-1.726-2.05"/><path d="m4 15 1.726-2.05"/><path d="m9 18 .722-3.25"/>';
+
+const botao = {
+  op1: () => `<button type="button" class="olho" aria-label="Mostrar senha" aria-pressed="false">${svg(OLHO, 'antes')}${svg(OLHO_RISCADO, 'depois')}</button>`,
+  op2: () => `<button type="button" class="olho" aria-label="Mostrar senha" aria-pressed="false">${svg(OLHO_FECHADO, 'antes')}${svg(OLHO, 'depois')}</button>`,
+  op3: () => `<button type="button" class="olho"><span class="rotulo">${svg(OLHO, 'antes')}${svg(OLHO_RISCADO, 'depois')}<span class="antes">Mostrar</span><span class="depois">Ocultar</span></span></button>`,
+  op4: () => `<button type="button" class="olho" aria-label="Mostrar senha" aria-pressed="false">${svg(OLHO, 'antes')}${svg(OLHO_RISCADO, 'depois')}</button>`,
+  op5: () => `<button type="button" class="olho" aria-label="Mostrar senha" aria-pressed="false">${svg(OLHO + '<path class="corte" pathLength="1" d="m3 3 18 18"/><path class="risco" pathLength="1" d="m3 3 18 18"/>')}</button>`,
+};
+
+let n = 0;
+document.querySelectorAll('.opcao').forEach((sec) => {
+  const op = [...sec.classList].find((c) => /^op\d$/.test(c));
+  sec.querySelectorAll('figure').forEach((fig) => {
+    const id = 'senha-' + ++n;
+    const visivel = fig.dataset.estado === 'depois';
+    fig.innerHTML = `<div class="campo">
+        <label for="${id}">Senha</label>
+        <div class="senha"${visivel ? ' data-visivel' : ''}>
+          <input id="${id}" type="${visivel ? 'text' : 'password'}" value="Forno#27" autocomplete="off" spellcheck="false">
+          ${botao[op]()}
+        </div>
+      </div>`;
+    if (visivel) fig.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'true');
+  });
+});
+
+// clique: troca o tipo do campo, guarda o estado e devolve o cursor ao fim da senha
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.olho');
+  if (!b) return;
+  const caixa = b.closest('.senha');
+  const input = caixa.querySelector('input');
+  const mostrar = input.type === 'password';
+  input.type = mostrar ? 'text' : 'password';
+  caixa.toggleAttribute('data-visivel', mostrar);
+  if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(mostrar));
+});
+</script>
+</body>
+</html>

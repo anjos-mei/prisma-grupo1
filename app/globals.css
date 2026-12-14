@@ -1059,6 +1059,72 @@ details.dados .tabela {
 .campo select:hover {
   border-color: var(--text-3);
 }
+
+/* senha com o olho para mostrar e esconder (login) */
+.senha {
+  position: relative;
+}
+.senha input {
+  width: 100%;
+  padding-right: 52px;
+}
+/* o Edge desenha um olho próprio dentro do campo: escondido para não ficarem dois */
+.senha input::-ms-reveal,
+.senha input::-ms-clear {
+  display: none;
+}
+/* escondida, as bolinhas ganham o espaço que falta para ocupar o comprimento da senha (calculado no campo-senha.tsx) */
+.senha input[type='password'] {
+  letter-spacing: var(--espaco, 0px);
+}
+.olho {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.olho::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+/* só em quem tem mouse: no celular o toque deixaria o círculo cinza preso depois do clique */
+@media (hover: hover) {
+  .olho:hover {
+    color: var(--text-1);
+  }
+  .olho:hover::before {
+    background: var(--surface-2);
+  }
+}
+.olho:focus-visible {
+  outline-offset: -4px;
+}
+.olho svg {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+/* o risco é desenhado quando a senha aparece e apagado quando ela volta a se esconder */
+.olho .risco {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-base) var(--ease-out);
+}
+.olho[aria-pressed='true'] .risco {
+  stroke-dashoffset: 0;
+}
 .campo-busca {
   flex: 1 1 240px;
   max-width: 320px;

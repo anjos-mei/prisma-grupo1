@@ -24,3 +24,18 @@
 - Números soltos "14 caíram / 15 subiram" saíram: não mudavam nenhuma decisão.
 - Menu lateral preso na tela ao rolar.
 - Ordenação da tabela guardada no endereço da página.
+
+# Decisão do olho da senha
+
+- **Data:** 14/12/2026
+- **Tela:** login
+- **Opções:** 5 olhos para mostrar e esconder a senha, cada um com o antes e o depois do clique (`ab/olho/index.html` e `ab/olho/opcoes.png`).
+- **Escolha do Fernando:** opção 5 (o olho ganha um risco desenhado no clique), mas com a mesma fonte do e-mail, no lugar da fonte de largura fixa do teste.
+- **Pedido junto com a escolha:** com a senha escondida, as bolinhas ocupam o mesmo comprimento da senha à mostra (`ab/olho/opcao5.html` e `ab/olho/opcao5.png`).
+
+## Como ficou
+
+- O campo continua sendo um campo de senha de verdade, para o navegador oferecer a senha salva e o leitor de tela não ler a senha em voz alta.
+- O espaço entre as bolinhas é calculado a cada letra digitada (`app/login/campo-senha.tsx`): a fileira de bolinhas termina onde termina a senha. Cada bolinha fica perto da sua letra, não exatamente em cima, porque na IBM Plex Sans as letras têm larguras diferentes.
+- O olho tem 44 px, o leitor de tela ouve "Mostrar senha" e se está ligado, e o clique não tira o foco do campo (no celular, o teclado continua aberto).
+- O olho próprio do Edge foi escondido, para não aparecerem dois.

@@ -7,7 +7,7 @@ A equipe Prisma vê a rede inteira; cada franqueado entra e vê só as próprias
 
 | Tela | Endereço | O que mostra |
 |---|---|---|
-| Login | `/login` | E-mail e senha (Supabase Auth). Sem as chaves do banco, vira um seletor de perfil de demonstração. |
+| Login | `/login` | E-mail e senha (Supabase Auth), com um olho no campo de senha para ver o que foi digitado. Sem as chaves do banco, vira um seletor de perfil de demonstração. |
 | Visão da rede | `/` | Nota média do mês, distribuição das lojas em volta do padrão 7,0, lista "Precisa de ação", lista "De olho" e o ranking ordenável. |
 | Página da loja | `/lojas/GD-007` | Nota atual, gráfico mês a mês, critérios da última auditoria, indicadores (faturamento, ticket, clientes, NPS) e histórico com os links dos PDFs. |
 | Central de auditorias | `/auditorias` | Todos os arquivos que o bot leu do Drive, 50 por página, com busca e filtros por loja, mês e bairro (guardados no endereço da página). |

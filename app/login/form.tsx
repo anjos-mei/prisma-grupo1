@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { Icone } from '@/components/icone';
 import { entrar, type EstadoLogin } from './acoes';
+import { CampoSenha } from './campo-senha';
 
 const INICIAL: EstadoLogin = { erro: null, email: '' };
 
@@ -29,14 +30,12 @@ export function FormEntrar({ volta }: { volta: string }) {
       </div>
       <div className="campo">
         <label htmlFor="senha">Senha</label>
-        <input
+        <CampoSenha
           id="senha"
           name="senha"
-          type="password"
           autoComplete="current-password"
-          aria-invalid={estado.erro ? true : undefined}
-          aria-describedby={estado.erro ? 'erro-login' : undefined}
-          required
+          invalido={Boolean(estado.erro)}
+          descritoPor={estado.erro ? 'erro-login' : undefined}
         />
       </div>
       {estado.erro && (
