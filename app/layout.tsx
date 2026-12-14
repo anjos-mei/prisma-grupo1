@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import { cookies } from 'next/headers';
+import { COOKIE_TEMA, COR_DA_BARRA, lerTema } from '@/lib/config';
 import './globals.css';
 
 // Fontes servidas pelo próprio site (o navegador não fala com o Google).
@@ -14,16 +16,27 @@ export const metadata: Metadata = {
   other: { versao: (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7) },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  themeColor: '#f8f9fb',
-};
+// O tema escolhido vem num cookie e é aplicado aqui, no servidor: a página já chega na cor certa, sem piscar.
+export async function generateViewport(): Promise<Viewport> {
+  const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+    colorScheme: tema === 'escuro' ? 'dark' : tema === 'claro' ? 'light' : 'light dark',
+    themeColor: tema
+      ? COR_DA_BARRA[tema]
+      : [
+          { media: '(prefers-color-scheme: light)', color: COR_DA_BARRA.claro },
+          { media: '(prefers-color-scheme: dark)', color: COR_DA_BARRA.escuro },
+        ],
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
   return (
-    <html lang="pt-BR" className={`${plex.variable} ${plexMono.variable}`}>
+    <html lang="pt-BR" className={`${plex.variable} ${plexMono.variable}`} data-tema={tema}>
       <body>{children}</body>
     </html>
   );

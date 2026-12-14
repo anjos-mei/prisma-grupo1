@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { sair } from '@/app/login/acoes';
 import { AtualizaSozinho } from '@/components/atualiza';
+import { Configuracoes, type DadosConta } from '@/components/configuracoes';
 import { Icone, Marca } from '@/components/icone';
 import { Nav, type ItemNav } from '@/components/nav';
 import { lerEstadoBot } from '@/lib/bot';
@@ -9,16 +10,6 @@ import { carregarDados } from '@/lib/dados';
 import { estadoDosDados } from '@/lib/estado';
 import { plural } from '@/lib/formato';
 import { obterSessao } from '@/lib/sessao';
-
-function BotaoSair() {
-  return (
-    <form action={sair}>
-      <button type="submit" className="btn-icone" aria-label="Sair da conta" title="Sair da conta">
-        <Icone nome="sair" />
-      </button>
-    </form>
-  );
-}
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const sessao = await obterSessao();
@@ -56,11 +47,14 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
     { href: '/', rotulo: inicio, curto: ehPrisma ? 'Rede' : inicio, icone: 'rede' },
     { href: '/auditorias', rotulo: 'Central de auditorias', curto: 'Auditorias', icone: 'arquivos' },
   ];
-  const alcance = ehPrisma
-    ? nLojas
-      ? `vê as ${nLojas} lojas da rede`
-      : 'equipe Prisma'
-    : `franqueado, ${plural(nLojas, 'loja', 'lojas', 'nenhuma loja')}`;
+  const conta: DadosConta = {
+    nome: sessao.nome,
+    email: sessao.email,
+    papel: ehPrisma ? 'Acesso à rede inteira' : `Franqueado, ${plural(nLojas, 'loja', 'lojas', 'nenhuma loja')}`,
+    demo: sessao.modo === 'demo',
+    lojas: ehPrisma ? null : dados.lojas.map((l) => ({ id: l.id, bairro: l.bairro })),
+    totalLojas: nLojas,
+  };
 
   return (
     <div className="casca">
@@ -83,11 +77,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
             </span>
           </p>
           <div className="conta">
-            <div>
-              <b>{sessao.nome}</b>
-              <span>{alcance}</span>
-            </div>
-            <BotaoSair />
+            <Configuracoes variante="lateral" {...conta} />
           </div>
         </div>
       </aside>
@@ -96,7 +86,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
         <Link href="/" aria-label="Prisma, página inicial">
           <Marca />
         </Link>
-        <BotaoSair />
+        <Configuracoes variante="barra" {...conta} />
       </header>
 
       <main className="conteudo" id="conteudo">

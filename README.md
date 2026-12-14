@@ -71,7 +71,9 @@ Quem entra sem linha em `perfis` vê a tela "Sua conta ainda não tem perfil" e 
 
 Importar o repositório e cadastrar as mesmas duas variáveis (`NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) em Settings > Environment Variables. Nenhuma outra configuração é necessária.
 
-O canto inferior esquerdo mostra a última vez que o bot leu o Drive. O site pergunta isso ao GitHub Actions (o repositório é público), no máximo uma vez a cada 90 segundos. Opcional: uma variável `GITHUB_TOKEN` com um token só de leitura tira o limite de 60 consultas por hora da API do GitHub. Sem resposta do GitHub, o site mostra quando o último arquivo novo foi gravado no banco.
+O canto inferior esquerdo tem o botão **Configurações** (no celular, a engrenagem no canto da barra de cima). Ele abre um painel com o nome da conta, o e-mail, as lojas que ela pode ver, o modo escuro e o botão de sair. O painel sai de dentro do botão, como uma janela que sai do Dock do Mac (`lib/genio.ts`). O modo escuro fica guardado num cookie (`prisma_tema`) e é aplicado no servidor, então a página já abre na cor certa; sem escolha, o site segue o tema do sistema.
+
+Logo acima, o site mostra a última vez que o bot leu o Drive. O site pergunta isso ao GitHub Actions (o repositório é público), no máximo uma vez a cada 90 segundos. Opcional: uma variável `GITHUB_TOKEN` com um token só de leitura tira o limite de 60 consultas por hora da API do GitHub. Sem resposta do GitHub, o site mostra quando o último arquivo novo foi gravado no banco.
 
 Para saber qual versão está no ar, veja a etiqueta `<meta name="versao">` no código da página de login: é o começo do commit que a Vercel publicou.
 

@@ -6,27 +6,42 @@
           base fria de vidro (grafite-azulado sobre branco gelo) e UM acento cobalto, a faixa azul do espectro.
           O acento aparece só na métrica principal e no item ativo do menu.
 */
+/*
+  Modo escuro: cada cor tem o par claro e o escuro em light-dark(). Quem decide qual vale é o color-scheme:
+  sem escolha salva, segue o sistema; com escolha (cookie prisma_tema), o servidor põe data-tema no <html>.
+  No escuro: fundo quase-preto tingido de azul (nunca #000), superfícies mais claras a cada nível,
+  cobalto com menos croma e mais claridade, e texto de apoio sem cinza médio (skill design-site, C8).
+*/
 :root {
+  color-scheme: light dark;
+
   --font-text: var(--fonte-plex), system-ui, sans-serif;
   --font-mono: var(--fonte-plex-mono), ui-monospace, monospace;
 
-  --bg: oklch(98.2% 0.004 255);
-  --ink: oklch(23% 0.03 260);
-  --accent: oklch(48% 0.19 262);
-  --accent-ink: oklch(98% 0.01 262);
+  --bg: light-dark(oklch(98.2% 0.004 255), oklch(18% 0.014 258));
+  --ink: light-dark(oklch(23% 0.03 260), oklch(94% 0.008 255));
+  --ink-hover: light-dark(oklch(31% 0.035 260), oklch(84% 0.012 255));
+  --accent: light-dark(oklch(48% 0.19 262), oklch(72% 0.14 262));
+  --accent-ink: light-dark(oklch(98% 0.01 262), oklch(18% 0.03 262));
 
-  --surface-1: oklch(96% 0.006 255);
-  --surface-2: oklch(93.5% 0.008 255);
+  --surface-1: light-dark(oklch(96% 0.006 255), oklch(21.5% 0.016 258));
+  --surface-2: light-dark(oklch(93.5% 0.008 255), oklch(25.5% 0.018 258));
+  /* painel que flutua (configurações): no claro, quase branco com sombra; no escuro, um degrau acima, com borda */
+  --painel: light-dark(oklch(99.6% 0.002 255), oklch(23.5% 0.017 258));
+  /* light-dark() só aceita cor: a sombra usa duas cores que mudam com o tema (no escuro quase não aparece) */
+  --sombra-perto: light-dark(oklch(23% 0.03 260 / 0.06), oklch(0% 0 0 / 0.3));
+  --sombra-longe: light-dark(oklch(23% 0.03 260 / 0.2), oklch(0% 0 0 / 0.45));
+  --sombra-painel: 0 1px 2px var(--sombra-perto), 0 12px 32px -8px var(--sombra-longe);
   --text-1: var(--ink);
-  --text-2: oklch(42% 0.025 260);
-  --text-3: oklch(50% 0.02 260);
-  --border: oklch(23% 0.03 260 / 0.12);
-  --border-forte: oklch(23% 0.03 260 / 0.28);
+  --text-2: light-dark(oklch(42% 0.025 260), oklch(80% 0.014 258));
+  --text-3: light-dark(oklch(50% 0.02 260), oklch(71% 0.014 258));
+  --border: light-dark(oklch(23% 0.03 260 / 0.12), oklch(100% 0 0 / 0.1));
+  --border-forte: light-dark(oklch(23% 0.03 260 / 0.28), oklch(100% 0 0 / 0.26));
 
   /* status: fora do 2+1, sempre com ícone e palavra */
-  --ok: oklch(50% 0.11 155);
-  --warn: oklch(52% 0.11 70);
-  --danger: oklch(50% 0.16 28);
+  --ok: light-dark(oklch(50% 0.11 155), oklch(75% 0.13 155));
+  --warn: light-dark(oklch(52% 0.11 70), oklch(80% 0.12 78));
+  --danger: light-dark(oklch(50% 0.16 28), oklch(72% 0.15 25));
 
   --space-1: 4px;
   --space-2: 8px;
@@ -44,6 +59,22 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --lateral: 216px;
+
+  /* mola com uma ultrapassagem (o interruptor do modo escuro): amortecimento 0,5, 650 ms */
+  --mola-elastica: linear(0, 0.059, 0.204, 0.392, 0.591, 0.774, 0.925, 1.039, 1.114, 1.153, 1.163, 1.152, 1.128, 1.097, 1.064, 1.035, 1.01, 0.992, 0.981, 0.975, 0.973, 0.975, 0.98, 0.985, 0.99, 0.995, 0.999, 1.001, 1.003, 1.004, 1.004, 1.004, 1);
+}
+/* escolha salva: vale mais que o sistema */
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+}
+/* na troca de tema, nada muda de cor em velocidades diferentes (skill design-site, movimento, "quando não animar" 7) */
+.trocando-tema *,
+.trocando-tema *::before,
+.trocando-tema *::after {
+  transition: none !important;
 }
 
 *,
@@ -236,7 +267,7 @@ button {
   color: var(--bg);
 }
 .btn-primario:hover {
-  background: oklch(31% 0.035 260);
+  background: var(--ink-hover);
 }
 .btn-secundario {
   border-color: var(--border-forte);
@@ -373,21 +404,224 @@ button {
   color: var(--warn);
 }
 .conta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) 0 0 var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
-.conta b {
-  display: block;
-  font-weight: 500;
-  overflow-wrap: anywhere;
+
+/* ---------- configurações: o botão, o painel e o interruptor do modo escuro ---------- */
+.config-botao {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
 }
-.conta span {
+.config-botao[aria-expanded='true'] {
+  background: var(--surface-1);
+}
+.config-botao:active {
+  scale: 0.98;
+}
+.config-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--text-2);
+}
+.config-icone .ic {
+  width: 20px;
+  height: 20px;
+  transition: rotate 400ms var(--ease-out);
+}
+/* a engrenagem gira um pouco enquanto o painel está aberto */
+.config-botao[aria-expanded='true'] .config-icone .ic {
+  rotate: 60deg;
+}
+.config-botao-texto {
+  display: grid;
+  min-width: 0;
+}
+.config-botao-texto b {
+  font-weight: 500;
+}
+.config-botao-texto span {
+  overflow: hidden;
   font-size: 12px;
   color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.config-botao-cel {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.config {
+  position: fixed;
+  z-index: 60;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 8px; /* itens com 4 px + 4 px de folga */
+  background: var(--painel);
+  box-shadow: var(--sombra-painel);
+  color: var(--text-1);
+}
+.config:focus {
+  outline: none;
+}
+/* enquanto o gênio anima, quem aparece são as faixas; o painel de verdade espera invisível */
+.config[data-genio='oculto'] {
+  visibility: hidden;
+}
+.config-conta {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-3) var(--space-3);
+}
+.config-conta b {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.config-conta span {
+  font-size: 13px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.config-grupo {
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--border);
+}
+.config-rotulo {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.config-todas {
+  padding: 0 var(--space-3) var(--space-2);
+}
+.config-lojas {
+  max-height: 220px;
+  overflow: auto;
+}
+.config-lojas a,
+.config-sair,
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.config-sair .ic,
+.interruptor-texto .ic {
+  color: var(--text-2);
+}
+
+.interruptor {
+  justify-content: space-between;
+}
+.interruptor-texto {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.interruptor-trilho {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-forte);
+}
+.interruptor[aria-checked='true'] .interruptor-trilho {
+  background: var(--ink);
+  box-shadow: none;
+}
+.interruptor-bolinha {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--text-2);
+  box-shadow:
+    0 1px 2px var(--sombra-perto),
+    0 0 0 1px var(--border);
+}
+/* a posição final é fixa; o caminho até ela (com a mola e o esticão) é animado no clique, em configuracoes.tsx */
+.interruptor[aria-checked='true'] .interruptor-bolinha {
+  translate: 20px 0;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: none;
+}
+.interruptor-bolinha .ic {
+  width: 12px;
+  height: 12px;
+}
+
+/* só em quem tem mouse: no celular o toque deixaria o fundo preso depois do clique */
+@media (hover: hover) {
+  .config-botao:hover,
+  .config-lojas a:hover,
+  .config-sair:hover,
+  .interruptor:hover {
+    background: var(--surface-1);
+  }
+}
+
+/* as faixas do efeito gênio (lib/genio.ts) */
+.genio {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  pointer-events: none;
+}
+.genio-faixa {
+  position: fixed;
+  overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* troca de tema: o tema novo abre num círculo a partir do interruptor (lib/tema.ts) */
+.trocando-tema::view-transition-old(root),
+.trocando-tema::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 .conteudo {
   min-width: 0;
@@ -1462,6 +1696,11 @@ details.dados .tabela {
 }
 
 @media print {
+  /* impresso sempre no tema claro */
+  :root,
+  :root[data-tema] {
+    color-scheme: light !important;
+  }
   .lateral,
   .nav-cel,
   .barra-cel,

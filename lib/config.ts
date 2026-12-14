@@ -11,6 +11,13 @@ export const supabaseLigado = Boolean(SUPABASE_URL && SUPABASE_CHAVE_PUBLICA);
 
 export const COOKIE_DEMO = 'prisma_demo';
 
+/** Tema escolhido nas configurações ('claro' ou 'escuro'). Sem o cookie, o site segue o tema do sistema. */
+export const COOKIE_TEMA = 'prisma_tema';
+export type Tema = 'claro' | 'escuro';
+export const lerTema = (v: string | undefined): Tema | undefined => (v === 'claro' || v === 'escuro' ? v : undefined);
+/** Cor da barra do navegador no celular: o fundo de cada tema (--bg). */
+export const COR_DA_BARRA: Record<Tema, string> = { claro: '#f7f9fc', escuro: '#0e1218' };
+
 /** Só aceita voltar para uma página do próprio site depois do login. */
 export function destinoSeguro(v: string | null | undefined) {
   return v && v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\') ? v : '/';
