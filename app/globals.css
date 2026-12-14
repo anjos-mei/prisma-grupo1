@@ -368,6 +368,10 @@ button {
   font-weight: 500;
   color: var(--text-1);
 }
+.bot[data-tipo='atencao'] .ic,
+.bot-cel[data-tipo='atencao'] .ic {
+  color: var(--warn);
+}
 .conta {
   display: flex;
   align-items: center;

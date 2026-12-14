@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: { default: 'Prisma: auditorias da rede Grão Dourado', template: '%s | Prisma' },
   description: 'Portal de auditorias das lojas da rede Grão Dourado, para a equipe Prisma e os franqueados.',
   robots: { index: false, follow: false },
+  // versão no ar: o commit do GitHub que a Vercel publicou ('local' no computador)
+  other: { versao: (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7) },
 };
 
 export const viewport: Viewport = {

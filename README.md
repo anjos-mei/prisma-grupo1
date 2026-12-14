@@ -71,6 +71,10 @@ Quem entra sem linha em `perfis` vê a tela "Sua conta ainda não tem perfil" e 
 
 Importar o repositório e cadastrar as mesmas duas variáveis (`NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) em Settings > Environment Variables. Nenhuma outra configuração é necessária.
 
+O canto inferior esquerdo mostra a última vez que o bot leu o Drive. O site pergunta isso ao GitHub Actions (o repositório é público), no máximo uma vez a cada 90 segundos. Opcional: uma variável `GITHUB_TOKEN` com um token só de leitura tira o limite de 60 consultas por hora da API do GitHub. Sem resposta do GitHub, o site mostra quando o último arquivo novo foi gravado no banco.
+
+Para saber qual versão está no ar, veja a etiqueta `<meta name="versao">` no código da página de login: é o começo do commit que a Vercel publicou.
+
 ## Regras de negócio que o site aplica
 
 - **Padrão da rede: nota 7,0.** Abaixo disso a loja entra em "Precisa de ação" (nos PDFs o status é "Plano de ação necessário").

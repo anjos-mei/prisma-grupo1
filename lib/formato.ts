@@ -46,6 +46,21 @@ export const mesCurtoAno = (mes: string) => mesAnoAbrev.format(dataDoMes(mes));
 /** abertura '2018-12' vira 'dez. de 2018' */
 export const abertura = (v: string | null) => (v && /^\d{4}-\d{2}$/.test(v) ? mesCurtoAno(v) : (v ?? ''));
 
+const horaMinuto = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: SP });
+const diaNoRio = new Intl.DateTimeFormat('en-CA', { timeZone: SP }); // '2026-12-14'
+const diaMesCurto = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: SP });
+/** 'hoje às 09:50', 'ontem às 22:10' ou '12 de dez. às 09:00', no horário do Rio */
+export function diaEHora(d: Date, agora = new Date()) {
+  const dia = diaNoRio.format(d);
+  const prefixo =
+    dia === diaNoRio.format(agora)
+      ? 'hoje'
+      : dia === diaNoRio.format(new Date(agora.getTime() - 86400000))
+        ? 'ontem'
+        : diaMesCurto.format(d);
+  return `${prefixo} às ${horaMinuto.format(d)}`;
+}
+
 const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
 export function relativo(d: Date, agora = new Date()) {
   const s = Math.round((d.getTime() - agora.getTime()) / 1000);

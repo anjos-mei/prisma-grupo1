@@ -2,32 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { sair } from '@/app/login/acoes';
 import { AtualizaSozinho } from '@/components/atualiza';
-import { Icone, Marca, type NomeIcone } from '@/components/icone';
+import { Icone, Marca } from '@/components/icone';
 import { Nav, type ItemNav } from '@/components/nav';
+import { lerEstadoBot } from '@/lib/bot';
 import { carregarDados } from '@/lib/dados';
-import { plural, relativo } from '@/lib/formato';
+import { estadoDosDados } from '@/lib/estado';
+import { plural } from '@/lib/formato';
 import { obterSessao } from '@/lib/sessao';
-import type { Dados, Sessao } from '@/lib/tipos';
-
-type EstadoDados = { icone: NomeIcone; titulo: string; texto: string };
-
-/** De onde vêm os dados e quando o bot gravou pela última vez, dito em palavras. */
-function estadoDosDados(sessao: Sessao, dados: Dados): EstadoDados {
-  if (sessao.modo === 'demo') {
-    return { icone: 'relogio', titulo: 'Modo demonstração', texto: 'Dados do material da Prisma. O banco ainda não está ligado.' };
-  }
-  if (dados.falhas.length) {
-    return { icone: 'alerta', titulo: 'Banco incompleto', texto: `Sem resposta de: ${dados.falhas.join(', ')}.` };
-  }
-  if (!dados.ultimaSincronizacao) {
-    return { icone: 'relogio', titulo: 'Bot do Drive', texto: 'Nenhum arquivo gravado no banco ainda. Ele lê a pasta a cada 10 minutos.' };
-  }
-  return {
-    icone: 'sync',
-    titulo: 'Bot do Drive',
-    texto: `Último arquivo novo gravado ${relativo(new Date(dados.ultimaSincronizacao))}. Ele lê a pasta a cada 10 minutos.`,
-  };
-}
 
 function BotaoSair() {
   return (
@@ -66,8 +47,8 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
     );
   }
 
-  const dados = await carregarDados(sessao);
-  const estado = estadoDosDados(sessao, dados);
+  const [dados, bot] = await Promise.all([carregarDados(sessao), sessao.modo === 'supabase' ? lerEstadoBot() : null]);
+  const estado = estadoDosDados(sessao, dados, bot);
   const ehPrisma = sessao.tipo === 'prisma';
   const nLojas = dados.lojas.length;
   const inicio = ehPrisma ? 'Visão da rede' : nLojas === 1 ? 'Minha loja' : 'Minhas lojas';
@@ -93,11 +74,12 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
         </Link>
         <Nav itens={itens} className="nav" />
         <div className="lateral-pe">
-          <p className="bot">
+          <p className="bot" data-tipo={estado.atencao ? 'atencao' : undefined}>
             <Icone nome={estado.icone} />
             <span>
               <b>{estado.titulo}</b>
               {estado.texto}
+              {estado.detalhe && ` ${estado.detalhe}`}
             </span>
           </p>
           <div className="conta">
@@ -118,7 +100,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
       </header>
 
       <main className="conteudo" id="conteudo">
-        <p className="bot-cel">
+        <p className="bot-cel" data-tipo={estado.atencao ? 'atencao' : undefined}>
           <Icone nome={estado.icone} />
           <span>
             {estado.titulo}: {estado.texto.charAt(0).toLowerCase() + estado.texto.slice(1)}
