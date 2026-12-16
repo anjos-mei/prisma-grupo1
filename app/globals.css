@@ -1724,3 +1724,79 @@ details.dados .tabela {
     break-inside: avoid;
   }
 }
+
+/* mês em andamento: auditorias novas que chegaram antes do mês fechar */
+.novidades {
+  margin: var(--space-6) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+.novidades h2 {
+  font-size: 15px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.novidades .apoio {
+  margin: 4px 0 var(--space-2);
+}
+/* só dentro do destaque: a Central de auditorias tem o próprio .selo-novo, mais discreto */
+.novidades .selo-novo {
+  margin-left: 0;
+  border: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  animation: selo-pulsa 1.6s ease-in-out 3;
+}
+@keyframes selo-pulsa {
+  50% { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .novidades .selo-novo { animation: none; }
+}
+.novidades-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.novidade {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  align-items: center;
+}
+.novidade:hover {
+  border-color: var(--border-forte);
+}
+.novidade-nota {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.novidade-nota[data-abaixo] {
+  color: var(--danger);
+}
+.novidade-dif {
+  color: var(--text-2);
+  font-size: 12px;
+}

@@ -80,6 +80,7 @@ Para saber qual versão está no ar, veja a etiqueta `<meta name="versao">` no c
 ## Regras de negócio que o site aplica
 
 - **Padrão da rede: nota 7,0.** Abaixo disso a loja entra em "Precisa de ação" (nos PDFs o status é "Plano de ação necessário").
+- **Mês da rede:** é o mês mais recente em que mais da metade das lojas já tem nota. Um mês que está só começando (ex.: 1 de 32 auditorias de dezembro) aparece num destaque "em andamento" no topo da Visão da rede e na página da loja, sem mexer na média nem no ranking.
 - **Nota do mês:** se o bot leu um PDF de auditoria daquele mês, vale a nota do PDF; senão, vale a `nota_auditoria` da tabela `indicadores`.
 - **De olho:** loja no padrão, mas que caiu 2 meses seguidos ou mais e está a menos de 1 ponto do 7,0.
 - **Loja sem nota no mês corrente** (hoje a GD-031, em reforma) não entra na média nem no ranking; aparece no fim da tabela com a última nota.

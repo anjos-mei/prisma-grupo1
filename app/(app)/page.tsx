@@ -20,6 +20,8 @@ import { carregarDados } from '@/lib/dados';
 import { mesCurto, nomeMes, nomeMesAno, nota as fmtNota, ordenar, plural } from '@/lib/formato';
 import { obterSessao } from '@/lib/sessao';
 
+const comMaiusculaMes = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export async function generateMetadata(): Promise<Metadata> {
   const sessao = await obterSessao();
   return { title: sessao?.tipo === 'franqueado' ? 'Minhas lojas' : 'Visão da rede' };
@@ -193,6 +195,46 @@ export default async function PaginaRede({
             a cada minuto.
           </span>
         </p>
+      )}
+
+      {rede.mesEmAndamento && rede.novidades.length > 0 && (
+        <section className="novidades" aria-labelledby="rot-novidades">
+          <div className="novidades-topo">
+            <h2 id="rot-novidades">
+              <span className="selo-novo">Novo</span> {comMaiusculaMes(nomeMes(rede.mesEmAndamento))} em andamento:{' '}
+              {plural(rede.novidades.length, 'auditoria chegou', 'auditorias chegaram')}
+            </h2>
+            <p className="apoio">
+              {rede.novidades.length} de {plural(total, 'loja', 'lojas')} já auditadas em {nomeMes(rede.mesEmAndamento)}. A
+              média e o ranking seguem em {mes ? nomeMes(mes) : 'o último mês completo'} até mais da metade {ehPrisma ? 'da rede' : 'das suas lojas'} ser auditada.
+            </p>
+          </div>
+          <ul className="novidades-lista">
+            {rede.novidades.map((l) => {
+              const p = l.novidade!;
+              const dif = l.atual ? umaCasa(p.nota - l.atual.nota) : null;
+              return (
+                <li key={l.id}>
+                  <Link href={`/lojas/${l.id}`} className="novidade">
+                    <span className="novidade-loja">
+                      <NomeLoja id={l.id} bairro={l.bairro} />
+                    </span>
+                    <span className="novidade-nota" data-abaixo={p.nota < PADRAO ? '' : undefined}>
+                      {fmtNota.format(p.nota)}
+                    </span>
+                    <span className="novidade-dif">
+                      {dif === null
+                        ? ''
+                        : dif === 0
+                          ? `igual a ${mesCurto(l.atual!.mes)}`
+                          : `${dif > 0 ? '+' : '−'}${fmtNota.format(Math.abs(dif))} vs ${mesCurto(l.atual!.mes)}`}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       <div className="resumo" data-simples={risco.length ? undefined : ''}>

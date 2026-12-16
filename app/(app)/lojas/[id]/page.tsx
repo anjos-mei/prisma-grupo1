@@ -101,6 +101,13 @@ export default async function PaginaLoja({ params }: Props) {
     if (ehPrisma && loja.posicao) frases.push(`${loja.posicao}ª de ${rede.comNotaNoMes} lojas no ranking do mês.`);
   }
 
+  // auditoria de um mês que ainda está começando: aparece aqui, mas ainda não muda o ranking
+  if (loja.novidade && rede.mesEmAndamento) {
+    frases.unshift(
+      `Nova auditoria de ${nomeMes(rede.mesEmAndamento)} já chegou: nota ${fmtNota.format(loja.novidade.nota)}. Ela entra na média e no ranking da rede quando mais da metade das lojas for auditada no mês.`,
+    );
+  }
+
   // ---- auditoria mais recente que tem critérios ----
   const comCriterios = loja.auditorias.find((a) => a.criterios && Object.keys(a.criterios).length > 0) ?? null;
   const criterios = comCriterios

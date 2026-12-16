@@ -6,6 +6,12 @@ import type { Auditoria, ChaveCriterio, Dados, Indicador, Loja } from './tipos';
 /** Nota mínima da rede. Nos PDFs, abaixo de 7,0 o status vira "Plano de ação necessário". */
 export const PADRAO = 7;
 
+/**
+ * Um mês só vira "o mês da rede" (média e ranking) quando mais do que esta fração das lojas já foi auditada nele.
+ * Antes disso ele aparece como "mês em andamento", com as auditorias que já chegaram em destaque.
+ */
+export const COBERTURA_MINIMA = 0.5;
+
 export const CRITERIOS: { chave: ChaveCriterio; rotulo: string }[] = [
   { chave: 'higiene', rotulo: 'Higiene e limpeza' },
   { chave: 'atendimento', rotulo: 'Atendimento' },
@@ -41,6 +47,8 @@ export type LojaResumo = Loja & {
   auditorias: Auditoria[];
   /** posição no ranking (1 = melhor nota), só para quem tem nota no mês corrente */
   posicao: number | null;
+  /** nota já recebida no mês em andamento (ainda fora da média e do ranking) */
+  novidade: PontoNota | null;
 };
 
 export type ResumoRede = {
@@ -51,6 +59,10 @@ export type ResumoRede = {
   mediaAnterior: number | null;
   comNotaNoMes: number;
   abaixo: LojaResumo[];
+  /** mês mais novo que ainda não tem lojas suficientes auditadas para entrar na média */
+  mesEmAndamento: string | null;
+  /** lojas que já têm nota no mês em andamento, da mais recente para a mais antiga no Drive */
+  novidades: LojaResumo[];
 };
 
 const numero = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
@@ -85,11 +97,23 @@ export function resumirRede(dados: Dados): ResumoRede {
     return { loja, indicadores, auditorias, serie };
   });
 
-  const meses = [...new Set(base.flatMap((b) => b.serie.map((p) => p.mes)))].sort();
-  const mesAtual = meses.at(-1) ?? null;
-  const mesAnterior = meses.at(-2) ?? null;
+  // Mês da rede = o mais recente em que mais da metade das lojas já tem nota.
+  // Assim, uma auditoria de um mês que está só começando (ex.: 1 de 32 em dezembro)
+  // não vira sozinha a "média da rede" nem esvazia o ranking.
+  // "Mais da metade", e não "metade": para o franqueado de 2 lojas, 1 auditoria já seria metade.
+  const cobertura = new Map<string, number>();
+  for (const b of base) for (const p of b.serie) cobertura.set(p.mes, (cobertura.get(p.mes) ?? 0) + 1);
+  const meses = [...cobertura.keys()].sort();
+  const lojasComNota = base.filter((b) => b.serie.length > 0).length;
+  const minimo = Math.floor(lojasComNota * COBERTURA_MINIMA) + 1;
+  const mesAtual = meses.filter((m) => cobertura.get(m)! >= minimo).at(-1) ?? meses.at(-1) ?? null;
+  const mesAnterior = mesAtual ? (meses.filter((m) => m < mesAtual).at(-1) ?? null) : null;
+  const mesEmAndamento = mesAtual ? (meses.filter((m) => m > mesAtual).at(-1) ?? null) : null;
 
-  const lojas: LojaResumo[] = base.map(({ loja, indicadores, auditorias, serie }) => {
+  const lojas: LojaResumo[] = base.map(({ loja, indicadores, auditorias, serie: serieCompleta }) => {
+    // média, ranking e alertas olham só até o mês da rede; o histórico da loja continua completo
+    const serie = mesAtual ? serieCompleta.filter((p) => p.mes <= mesAtual) : serieCompleta;
+    const novidade = mesEmAndamento ? (serieCompleta.find((p) => p.mes === mesEmAndamento) ?? null) : null;
     const atual = serie.at(-1) ?? null;
     const anterior = serie.at(-2) ?? null;
     let quedasSeguidas = 0;
@@ -100,7 +124,7 @@ export function resumirRede(dados: Dados): ResumoRede {
     const situacao: SituacaoLoja = !atual || desatualizada ? 'sem-nota' : atual.nota < PADRAO ? 'abaixo' : 'no-padrao';
     return {
       ...loja,
-      serie,
+      serie: serieCompleta,
       atual,
       anterior,
       variacao: atual && anterior ? arredondar(atual.nota - anterior.nota) : null,
@@ -111,6 +135,7 @@ export function resumirRede(dados: Dados): ResumoRede {
       indicadores,
       auditorias,
       posicao: null,
+      novidade,
     };
   });
 
@@ -119,6 +144,13 @@ export function resumirRede(dados: Dados): ResumoRede {
     .filter((l) => l.situacao !== 'sem-nota')
     .sort((a, b) => b.atual!.nota - a.atual!.nota || (b.variacao ?? 0) - (a.variacao ?? 0) || a.id.localeCompare(b.id));
   ranqueadas.forEach((l, i) => (l.posicao = i + 1));
+
+  const novidades = lojas
+    .filter((l) => l.novidade)
+    .sort((a, b) =>
+      (b.novidade!.auditoria?.criado_no_drive ?? '').localeCompare(a.novidade!.auditoria?.criado_no_drive ?? '') ||
+      a.id.localeCompare(b.id),
+    );
 
   const notasDoMes = (mes: string | null) =>
     mes ? lojas.flatMap((l) => l.serie.filter((p) => p.mes === mes).map((p) => p.nota)) : [];
@@ -137,6 +169,8 @@ export function resumirRede(dados: Dados): ResumoRede {
     mediaAnterior,
     comNotaNoMes: ranqueadas.length,
     abaixo,
+    mesEmAndamento,
+    novidades,
   };
 }
 
