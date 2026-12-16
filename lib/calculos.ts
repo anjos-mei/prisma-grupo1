@@ -152,10 +152,8 @@ export function resumirRede(dados: Dados): ResumoRede {
       a.id.localeCompare(b.id),
     );
 
-  const notasDoMes = (mes: string | null) =>
-    mes ? lojas.flatMap((l) => l.serie.filter((p) => p.mes === mes).map((p) => p.nota)) : [];
-  const media = mediaDe(notasDoMes(mesAtual));
-  const mediaAnterior = mediaDe(notasDoMes(mesAnterior));
+  const media = mediaNoMes(lojas, mesAtual);
+  const mediaAnterior = mediaNoMes(lojas, mesAnterior);
 
   const abaixo = lojas
     .filter((l) => l.situacao === 'abaixo')
@@ -171,6 +169,24 @@ export function resumirRede(dados: Dados): ResumoRede {
     abaixo,
     mesEmAndamento,
     novidades,
+  };
+}
+
+/**
+ * A mesma rede, só com as lojas de um consultor. Médias e listas são refeitas com as lojas dele;
+ * o mês da rede e a posição no ranking continuam os da rede inteira, para a comparação ser justa.
+ */
+export function redeDoConsultor(rede: ResumoRede, consultor: string): ResumoRede {
+  const dele = (l: LojaResumo) => l.consultor === consultor;
+  const lojas = rede.lojas.filter(dele);
+  return {
+    ...rede,
+    lojas,
+    media: mediaNoMes(lojas, rede.mesAtual),
+    mediaAnterior: mediaNoMes(lojas, rede.mesAnterior),
+    comNotaNoMes: lojas.filter((l) => l.posicao !== null).length,
+    abaixo: rede.abaixo.filter(dele),
+    novidades: rede.novidades.filter(dele),
   };
 }
 
@@ -234,6 +250,10 @@ function agrupar<T>(itens: T[], chave: (t: T) => string) {
     else m.set(k, [it]);
   }
   return m;
+}
+
+function mediaNoMes(lojas: LojaResumo[], mes: string | null) {
+  return mes ? mediaDe(lojas.flatMap((l) => l.serie.filter((p) => p.mes === mes).map((p) => p.nota))) : null;
 }
 
 function mediaDe(v: number[]) {

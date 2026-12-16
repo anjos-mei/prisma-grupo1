@@ -18,7 +18,10 @@ export function Espectro({
   rotuloAbaixo,
   rotuloNoPadrao,
   descricao,
+  consulta = '',
 }: {
+  /** vai junto no endereço da loja (ex.: "?consultor=..."), para o "voltar" trazer o mesmo filtro */
+  consulta?: string;
   pontos: PontoEspectro[];
   dominio: [number, number];
   padrao: number;
@@ -63,7 +66,7 @@ export function Espectro({
     return melhor;
   }
 
-  const abrir = (i: number) => router.push(`/lojas/${encodeURIComponent(marcas[i].id)}`);
+  const abrir = (i: number) => router.push(`/lojas/${encodeURIComponent(marcas[i].id)}${consulta}`);
   const m = ativo === null ? null : marcas[ativo];
 
   return (

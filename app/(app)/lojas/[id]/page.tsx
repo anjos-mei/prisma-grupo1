@@ -21,7 +21,10 @@ import {
 import { obterSessao } from '@/lib/sessao';
 import type { Indicador } from '@/lib/tipos';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 async function buscar(idBruto: string) {
   const sessao = await obterSessao();
@@ -33,7 +36,7 @@ async function buscar(idBruto: string) {
   return loja ? { sessao, rede, loja } : null;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
   const achado = await buscar((await params).id);
   return { title: achado ? `${achado.loja.bairro} (${achado.loja.id})` : 'Loja não encontrada' };
 }
@@ -68,13 +71,15 @@ function mesesSeguidos(primeiro: string, ultimo: string) {
   return lista;
 }
 
-export default async function PaginaLoja({ params }: Props) {
+export default async function PaginaLoja({ params, searchParams }: Props) {
   const achado = await buscar((await params).id);
   if (!achado) notFound(); // não existe, ou o banco não liberou esta loja para quem está logado
   const { sessao, rede, loja } = achado;
   const ehPrisma = sessao.tipo === 'prisma';
   const variasLojas = rede.lojas.length > 1;
   const padraoTexto = fmtNota.format(PADRAO);
+  // veio da Visão da rede filtrada por consultor: o "voltar" mantém o filtro
+  const consultorVolta = ehPrisma && loja.consultor && (await searchParams).consultor === loja.consultor ? loja.consultor : null;
 
   const atual = loja.atual;
   const status = statusDaNota(atual);
@@ -178,9 +183,9 @@ export default async function PaginaLoja({ params }: Props) {
   return (
     <>
       {(ehPrisma || variasLojas) && (
-        <Link href="/" className="voltar">
+        <Link href={consultorVolta ? `/?${new URLSearchParams({ consultor: consultorVolta })}` : '/'} className="voltar">
           <Icone nome="esquerda" />
-          {ehPrisma ? 'Visão da rede' : 'Minhas lojas'}
+          {consultorVolta ? `Lojas de ${consultorVolta}` : ehPrisma ? 'Visão da rede' : 'Minhas lojas'}
         </Link>
       )}
 

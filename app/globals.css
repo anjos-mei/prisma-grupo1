@@ -644,6 +644,27 @@ button {
   line-height: 1.2;
   font-weight: 600;
 }
+/* título à esquerda e filtro à direita; no celular, o filtro desce para baixo do título */
+.topo-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+}
+.topo-filtro .filtros {
+  margin-top: 0;
+}
+.topo-filtro .campo select {
+  min-width: 220px;
+}
+/* trocando de consultor: o resto da página espera mais apagado, sem piscar */
+.topo-filtro ~ * {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.topo-filtro:has([data-pendente]) ~ * {
+  opacity: 0.55;
+}
 .voltar {
   display: inline-flex;
   align-items: center;
@@ -953,6 +974,11 @@ td {
   padding: 0 var(--space-3);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+}
+/* texto longo ("Em reforma; última nota 6,4 em set.") quebra linha em vez de empurrar a tabela para fora da tela */
+td.col-situacao,
+td.col-situacao .st {
+  white-space: normal;
 }
 tbody tr:last-child td {
   border-bottom: 0;
@@ -1672,6 +1698,13 @@ details.dados .tabela {
   }
   .filtros .campo {
     flex: 1 1 140px;
+  }
+  .topo-filtro .filtros {
+    flex: 1 1 100%;
+  }
+  /* a lista do celular não mostra a posição */
+  .so-tabela {
+    display: none;
   }
   .filtros .campo-busca {
     flex: 1 1 100%;

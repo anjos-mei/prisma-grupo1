@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Espectro } from '@/components/espectro';
+import { FiltroConsultor } from '@/components/filtro-consultor';
 import { Icone } from '@/components/icone';
 import { Delta, NomeLoja, rotuloSituacao, Situacao, Sparkline, Vazio } from '@/components/pecas';
 import {
@@ -10,6 +11,7 @@ import {
   MARGEM_RISCO,
   PADRAO,
   piorCriterio,
+  redeDoConsultor,
   resumirRede,
   statusDaNota,
   tendencia,
@@ -17,7 +19,7 @@ import {
   type LojaResumo,
 } from '@/lib/calculos';
 import { carregarDados } from '@/lib/dados';
-import { mesCurto, nomeMes, nomeMesAno, nota as fmtNota, ordenar, plural } from '@/lib/formato';
+import { mesCurto, nomeMes, nomeMesAno, nota as fmtNota, ordenar, plural, semAcento } from '@/lib/formato';
 import { obterSessao } from '@/lib/sessao';
 
 const comMaiusculaMes = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -57,12 +59,25 @@ export default async function PaginaRede({
   const sessao = await obterSessao();
   if (!sessao?.tipo) return null; // o layout já cuida de quem não entrou ou não tem perfil
   const dados = await carregarDados(sessao);
-  const rede = resumirRede(dados);
+  const redeInteira = resumirRede(dados);
   const ehPrisma = sessao.tipo === 'prisma';
-  const total = rede.lojas.length;
 
   // franqueado de uma loja só vai direto para a página dela
-  if (!ehPrisma && total === 1) redirect(`/lojas/${encodeURIComponent(rede.lojas[0].id)}`);
+  if (!ehPrisma && redeInteira.lojas.length === 1) redirect(`/lojas/${encodeURIComponent(redeInteira.lojas[0].id)}`);
+
+  // ---- filtro por consultor (só a equipe Prisma; nome que não existe é ignorado) ----
+  const sp = await searchParams;
+  const consultores = ehPrisma
+    ? [...new Set(redeInteira.lojas.map((l) => l.consultor).filter((c): c is string => Boolean(c)))].sort(ordenar)
+    : [];
+  const pedido = typeof sp.consultor === 'string' ? semAcento(sp.consultor.trim()) : '';
+  const consultor = consultores.find((c) => semAcento(c) === pedido) ?? '';
+  const rede = consultor ? redeDoConsultor(redeInteira, consultor) : redeInteira;
+  const total = rede.lojas.length;
+  // quem abre uma loja pela visão filtrada volta para ela filtrada
+  const consulta = consultor ? `?${new URLSearchParams({ consultor })}` : '';
+  const hrefLoja = (id: string) => `/lojas/${encodeURIComponent(id)}${consulta}`;
+  const deQuem = consultor ? `das lojas de ${consultor}` : ehPrisma ? 'da rede' : 'das suas lojas';
 
   const titulo = ehPrisma ? 'Visão da rede' : 'Minhas lojas';
 
@@ -89,7 +104,7 @@ export default async function PaginaRede({
   const mes = rede.mesAtual;
   const mesAnt = rede.mesAnterior;
   const todosMeses = [...new Set(rede.lojas.flatMap((l) => l.serie.map((p) => p.mes)))].sort();
-  const dominio = dominioNotas(rede.lojas.flatMap((l) => l.serie.map((p) => p.nota)));
+  const dominio = dominioNotas(redeInteira.lojas.flatMap((l) => l.serie.map((p) => p.nota)));
   const ranqueadas = rede.lojas.filter((l) => l.posicao !== null).sort((a, b) => a.posicao! - b.posicao!);
   const semNota = rede.lojas.filter((l) => l.posicao === null).sort((a, b) => a.id.localeCompare(b.id));
   const risco = rede.lojas.filter(emRisco).sort((a, b) => a.atual!.nota - b.atual!.nota || a.id.localeCompare(b.id));
@@ -113,7 +128,6 @@ export default async function PaginaRede({
   }
 
   // ---- ordenação da tabela (guardada no endereço) ----
-  const sp = await searchParams;
   const coluna: Coluna = COLUNAS.find((c) => c === sp.ordem) ?? 'nota';
   const direcao: Direcao = sp.dir === 'asc' || sp.dir === 'desc' ? sp.dir : DIRECAO_INICIAL[coluna];
   const linhas = [...ranqueadas].sort(
@@ -122,8 +136,13 @@ export default async function PaginaRede({
 
   const hrefOrdem = (c: Coluna) => {
     const d: Direcao = c === coluna ? (direcao === 'asc' ? 'desc' : 'asc') : DIRECAO_INICIAL[c];
-    return c === 'nota' && d === 'desc' ? '/' : `/?ordem=${c}&dir=${d}`;
+    const p = new URLSearchParams(c === 'nota' && d === 'desc' ? {} : { ordem: c, dir: d });
+    if (consultor) p.set('consultor', consultor);
+    const qs = p.toString();
+    return qs ? `/?${qs}` : '/';
   };
+  const ordemAtual =
+    coluna === 'nota' && direcao === 'desc' ? '' : new URLSearchParams({ ordem: coluna, dir: direcao }).toString();
   const Th = ({ c, rotulo, className }: { c: Coluna; rotulo: string; className?: string }) => (
     <th
       scope="col"
@@ -179,13 +198,20 @@ export default async function PaginaRede({
 
   return (
     <>
-      <header className="pagina-topo">
-        <h1>{titulo}</h1>
-        <p className="apoio">
-          {ehPrisma ? `Rede Grão Dourado, ${plural(total, 'loja', 'lojas')}.` : `${plural(total, 'loja', 'lojas')} da rede Grão Dourado.`}{' '}
-          {todosMeses.length ? periodo(todosMeses[0], todosMeses.at(-1)!) : 'Ainda sem notas de auditoria.'}
-        </p>
-      </header>
+      <div className="topo-filtro">
+        <header className="pagina-topo">
+          <h1>{titulo}</h1>
+          <p className="apoio" aria-live="polite">
+            {consultor
+              ? `Consultoria de ${consultor}: ${total} das ${redeInteira.lojas.length} lojas.`
+              : ehPrisma
+                ? `Rede Grão Dourado, ${plural(total, 'loja', 'lojas')}.`
+                : `${plural(total, 'loja', 'lojas')} da rede Grão Dourado.`}{' '}
+            {todosMeses.length ? periodo(todosMeses[0], todosMeses.at(-1)!) : 'Ainda sem notas de auditoria.'}
+          </p>
+        </header>
+        {consultores.length > 1 && <FiltroConsultor atual={consultor} consultores={consultores} ordem={ordemAtual} />}
+      </div>
 
       {dados.falhas.length > 0 && (
         <p className="aviso" data-tipo="atencao" style={{ marginTop: 24, marginBottom: 0 }}>
@@ -215,7 +241,7 @@ export default async function PaginaRede({
               const dif = l.atual ? umaCasa(p.nota - l.atual.nota) : null;
               return (
                 <li key={l.id}>
-                  <Link href={`/lojas/${l.id}`} className="novidade">
+                  <Link href={hrefLoja(l.id)} className="novidade">
                     <span className="novidade-loja">
                       <NomeLoja id={l.id} bairro={l.bairro} />
                     </span>
@@ -241,8 +267,8 @@ export default async function PaginaRede({
         <section className="resumo-metrica" aria-labelledby="rot-metrica">
           <p className="rot" id="rot-metrica">
             {mes
-              ? `Nota média ${ehPrisma ? 'da rede' : 'das suas lojas'} em ${nomeMes(mes)}`
-              : `Nota média ${ehPrisma ? 'da rede' : 'das suas lojas'}`}
+              ? `Nota média ${deQuem} em ${nomeMes(mes)}`
+              : `Nota média ${deQuem}`}
           </p>
           {rede.media !== null ? (
             <p className="metrica">{fmtNota.format(rede.media)}</p>
@@ -256,6 +282,7 @@ export default async function PaginaRede({
               <>
                 {comparacao && <b>{comparacao} </b>}
                 {cobertura}.
+                {consultor && redeInteira.media !== null && ` A média da rede é ${fmtNota.format(redeInteira.media)}.`}
               </>
             ) : (
               'Nenhuma auditoria foi lançada ainda. Quando o bot ler o primeiro PDF do Drive, a nota aparece aqui.'
@@ -271,6 +298,7 @@ export default async function PaginaRede({
                 texto: fmtNota.format(l.atual!.nota),
                 abaixo: l.situacao === 'abaixo',
               }))}
+              consulta={consulta}
               dominio={dominio}
               padrao={PADRAO}
               rotuloAbaixo={nAbaixo ? `${nAbaixo} abaixo do padrão` : null}
@@ -294,7 +322,7 @@ export default async function PaginaRede({
               <ul className="acoes">
                 {rede.abaixo.map((l) => (
                   <li key={l.id}>
-                    <Link href={`/lojas/${encodeURIComponent(l.id)}`}>
+                    <Link href={hrefLoja(l.id)}>
                       <span className="acoes-nome">
                         <NomeLoja id={l.id} bairro={l.bairro} />
                       </span>
@@ -328,12 +356,13 @@ export default async function PaginaRede({
           <section className="resumo-olho bloco" aria-labelledby="t-olho">
             <h2 id="t-olho">De olho: {plural(risco.length, 'loja', 'lojas')} no padrão, mas em queda</h2>
             <p className="bloco-sub">
-              Caíram 2 meses seguidos ou mais e estão a menos de {MARGEM_RISCO} ponto do padrão {padraoTexto}.
+              {risco.length === 1 ? 'Caiu 2 meses seguidos ou mais e está' : 'Caíram 2 meses seguidos ou mais e estão'} a menos de{' '}
+              {MARGEM_RISCO} ponto do padrão {padraoTexto}.
             </p>
             <ul className="acoes" data-colunas="">
               {risco.map((l) => (
                 <li key={l.id}>
-                  <Link href={`/lojas/${encodeURIComponent(l.id)}`}>
+                  <Link href={hrefLoja(l.id)}>
                     <span className="acoes-nome">
                       <NomeLoja id={l.id} bairro={l.bairro} />
                     </span>
@@ -350,9 +379,18 @@ export default async function PaginaRede({
       <section className="secao" aria-labelledby="t-ranking">
         <div className="secao-topo">
           <h2 id="t-ranking">
-            {mes ? (ehPrisma ? `Ranking de ${nomeMes(mes)}` : `Suas lojas em ${nomeMes(mes)}`) : 'Lojas'}
+            {!mes
+              ? 'Lojas'
+              : consultor
+                ? `Lojas de ${consultor} em ${nomeMes(mes)}`
+                : ehPrisma
+                  ? `Ranking de ${nomeMes(mes)}`
+                  : `Suas lojas em ${nomeMes(mes)}`}
           </h2>
-          <p className="apoio pequeno">Abra a loja para ver o histórico de notas e os PDFs das auditorias.</p>
+          <p className="apoio pequeno">
+            {consultor && <span className="so-tabela">A coluna # mostra a posição na rede inteira. </span>}
+            Abra a loja para ver o histórico de notas e os PDFs das auditorias.
+          </p>
         </div>
 
         <div className="tabela" data-vira-lista="">
@@ -383,7 +421,7 @@ export default async function PaginaRede({
                   <tr key={l.id}>
                     {ehPrisma && <td className="pos num">{l.posicao ?? ''}</td>}
                     <td>
-                      <Link href={`/lojas/${encodeURIComponent(l.id)}`} className="celula-link">
+                      <Link href={hrefLoja(l.id)} className="celula-link">
                         <NomeLoja id={l.id} bairro={l.bairro} />
                       </Link>
                     </td>
@@ -392,7 +430,7 @@ export default async function PaginaRede({
                     <td className="num forte">{temNota ? fmtNota.format(l.atual!.nota) : ''}</td>
                     <td className="num">{temNota ? <Delta valor={l.variacao} /> : ''}</td>
                     <td className="col-spark">{spark(l)}</td>
-                    <td>
+                    <td className="col-situacao">
                       <Situacao tipo={s.tipo} texto={s.texto} />
                     </td>
                   </tr>
@@ -407,7 +445,7 @@ export default async function PaginaRede({
             const s = situacaoDe(l);
             return (
               <li key={l.id}>
-                <Link href={`/lojas/${encodeURIComponent(l.id)}`}>
+                <Link href={hrefLoja(l.id)}>
                   <span className="lista-nome">
                     <NomeLoja id={l.id} bairro={l.bairro} />
                   </span>
