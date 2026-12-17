@@ -4,7 +4,17 @@ import { Icone } from '@/components/icone';
 import { NomeLoja, rotuloSituacao, Situacao, Vazio } from '@/components/pecas';
 import { tipoSituacao } from '@/lib/calculos';
 import { carregarDados } from '@/lib/dados';
-import { dataCurta, dataHora, nomeMesAno, nota as fmtNota, ordenar, plural, semAcento } from '@/lib/formato';
+import {
+  dataCurta,
+  dataHora,
+  nomeMes,
+  nomeMesAno,
+  nomeSemArquivo,
+  nota as fmtNota,
+  ordenar,
+  plural,
+  semAcento,
+} from '@/lib/formato';
 import { obterSessao } from '@/lib/sessao';
 import type { Loja } from '@/lib/tipos';
 import { Filtros, type FiltrosAtuais } from './filtros';
@@ -21,6 +31,9 @@ const comMaiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type Linha = {
   chave: string;
+  /** como a pessoa chama o arquivo: 'Auditoria de novembro, Tijuca' */
+  titulo: string;
+  /** como ele se chama no Drive: 'AUD_2026-11_GD-007_Tijuca.pdf' */
   nome: string;
   link: string | null;
   tipo: 'auditoria' | 'planilha' | 'arquivo';
@@ -49,6 +62,9 @@ export default async function PaginaAuditorias({
   const lojaPorId = new Map(dados.lojas.map((l) => [l.id, l]));
   const auditoriaPorArquivo = new Map(dados.auditorias.map((a) => [a.drive_file_id, a]));
   const agora = Date.now();
+  // o ano só entra no nome quando há auditorias de mais de um ano
+  const anos = new Set([...dados.arquivos, ...dados.auditorias].flatMap((x) => (x.mes ? [x.mes.slice(0, 4)] : [])));
+  const mesNoTitulo = anos.size > 1 ? nomeMesAno : nomeMes;
 
   // um arquivo por linha; a nota e a situação vêm da auditoria que o bot leu dentro do PDF
   const linhas: Linha[] = [];
@@ -57,11 +73,17 @@ export default async function PaginaAuditorias({
     const lojaId = p.lojaId ?? a?.loja_id ?? null;
     const loja = lojaId ? (lojaPorId.get(lojaId) ?? null) : null;
     const mes = p.mes ?? a?.mes ?? null;
+    // o bot só preenche loja e mês quando o nome segue o padrão AUD_2026-11_GD-001_Bairro.pdf
+    const titulo =
+      a || (lojaId && mes)
+        ? [`Auditoria${mes ? ` de ${mesNoTitulo(mes)}` : ''}`, loja?.bairro ?? lojaId].filter(Boolean).join(', ')
+        : nomeSemArquivo(p.nome);
     const planilha = /sheet|excel|csv/i.test(p.mime ?? '') || /\.(xlsx?|csv)$/i.test(p.nome);
     const nota = a?.nota === null || a?.nota === undefined ? null : Number(a.nota);
     const idade = p.criado ? agora - new Date(p.criado).getTime() : Infinity;
     linhas.push({
       chave: p.id,
+      titulo,
       nome: p.nome,
       link: p.link ?? a?.link ?? null,
       tipo: a ? 'auditoria' : planilha ? 'planilha' : 'arquivo',
@@ -73,7 +95,7 @@ export default async function PaginaAuditorias({
       criado: p.criado,
       novo: idade >= 0 && idade < NOVO_ATE_HORAS * 3600 * 1000,
       busca: semAcento(
-        [p.nome, lojaId, lojaId?.replace('-', ''), loja?.bairro, loja?.franqueado, loja?.consultor, mes ? nomeMesAno(mes) : '', a?.status]
+        [titulo, p.nome, lojaId, lojaId?.replace('-', ''), loja?.bairro, loja?.franqueado, loja?.consultor, mes ? nomeMesAno(mes) : '', a?.status]
           .filter(Boolean)
           .join(' '),
       ),
@@ -145,7 +167,13 @@ export default async function PaginaAuditorias({
     const dentro = (
       <>
         <Icone nome={l.tipo === 'planilha' ? 'planilha' : 'arquivo'} />
-        <span className="nome">{l.nome}</span>
+        <span className="arquivo-nomes">
+          <span>
+            <span className="nome">{l.titulo}</span>
+            {l.novo && <span className="selo-novo">Novo</span>}
+          </span>
+          {l.nome !== l.titulo && <span className="arquivo-drive">{l.nome}</span>}
+        </span>
       </>
     );
     return l.link ? (
@@ -226,7 +254,6 @@ export default async function PaginaAuditorias({
                       <tr key={l.chave}>
                         <td>
                           {arquivo(l)}
-                          {l.novo && <span className="selo-novo">Novo</span>}
                         </td>
                         <td>
                           {l.loja ? (
@@ -254,7 +281,7 @@ export default async function PaginaAuditorias({
                   const dentro = (
                     <>
                       <span className="lista-nome">
-                        {l.loja ? <NomeLoja id={l.loja.id} bairro={l.loja.bairro} /> : l.nome}
+                        {l.loja ? <NomeLoja id={l.loja.id} bairro={l.loja.bairro} /> : l.titulo}
                         {l.novo && <span className="selo-novo">Novo</span>}
                       </span>
                       <span className="lista-nota">{l.nota === null ? '' : fmtNota.format(l.nota)}</span>

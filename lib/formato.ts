@@ -82,6 +82,16 @@ export const semAcento = (s: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
+/** '2. Indicadores_mensais.xlsx' vira 'Indicadores mensais': sem numeração, sublinhado nem extensão */
+export function nomeSemArquivo(nome: string) {
+  const limpo = nome
+    .replace(/\.(?=\d*[a-z])[a-z0-9]{2,5}$/i, '') // '.xlsx' e '.mp4' saem; o '.12' de uma data fica
+    .replace(/^\d{1,2}\.\s+/, '')
+    .replace(/[_\s]+/g, ' ')
+    .trim();
+  return limpo || nome;
+}
+
 /** "1 loja", "3 lojas", "Nenhuma loja" */
 export function plural(n: number, um: string, varios: string, nenhum?: string) {
   if (n === 0 && nenhum) return nenhum;
