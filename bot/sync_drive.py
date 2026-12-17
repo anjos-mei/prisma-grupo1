@@ -226,7 +226,7 @@ def main():
 
     # arquivos que saíram do Drive também saem do site
     removidos = list(set(ja_salvos) - {f["id"] for f in arquivos})
-    if removidos:
+    if removidos and arquivos:
         sb_delete("auditorias", removidos)
         sb_delete("arquivos", removidos)
 
