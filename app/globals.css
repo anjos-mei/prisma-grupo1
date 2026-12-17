@@ -1177,7 +1177,13 @@ tr.grupo:hover td {
   margin-top: var(--space-8);
 }
 .loja-acao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin-top: var(--space-4);
+}
+.loja-acao .erro {
+  flex-basis: 100%;
 }
 .dois {
   display: grid;

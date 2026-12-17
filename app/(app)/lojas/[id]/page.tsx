@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BaixarRelatorio } from '@/components/baixar-relatorio';
 import { GraficoNota } from '@/components/grafico-nota';
 import { Icone } from '@/components/icone';
 import { Delta, ListaIndicadores, rotuloSituacao, Situacao, type ItemIndicador } from '@/components/pecas';
@@ -18,7 +19,9 @@ import {
   nota as fmtNota,
   pct,
   plural,
+  variacao as fmtVariacao,
 } from '@/lib/formato';
+import type { DadosRelatorio } from '@/lib/relatorio';
 import { obterSessao } from '@/lib/sessao';
 import type { Indicador } from '@/lib/tipos';
 
@@ -43,6 +46,13 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
 }
 
 const umaCasa = (v: number) => Math.round(v * 10) / 10;
+/** 'Icaraí (Niterói)' vira 'Icarai-Niteroi', para o nome do arquivo */
+const nomeDeArquivo = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 const comMaiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const lista = new Intl.ListFormat('pt-BR', { type: 'conjunction' });
 const ABREVIADO: Record<string, string> = {
@@ -103,7 +113,6 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
     if (loja.situacao === 'abaixo' && loja.mesesAbaixo >= 2 && !t?.startsWith('abaixo')) {
       frases.push(`Está abaixo do padrão há ${loja.mesesAbaixo} meses.`);
     }
-    if (ehPrisma && loja.posicao) frases.push(`${loja.posicao}ª de ${rede.comNotaNoMes} lojas no ranking do mês.`);
   }
 
   // auditoria de um mês que ainda está começando: aparece aqui, mas ainda não muda o ranking
@@ -112,6 +121,11 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
       `Nova auditoria de ${nomeMes(rede.mesEmAndamento)} já chegou: nota ${fmtNota.format(loja.novidade.nota)}. Ela entra na média e no ranking da rede quando mais da metade das lojas for auditada no mês.`,
     );
   }
+
+  const fraseRanking =
+    ehPrisma && atual && !loja.desatualizada && loja.posicao
+      ? `${loja.posicao}ª de ${rede.comNotaNoMes} lojas no ranking do mês.`
+      : '';
 
   // ---- auditoria mais recente que tem critérios ----
   const comCriterios = loja.auditorias.find((a) => a.criterios && Object.keys(a.criterios).length > 0) ?? null;
@@ -177,6 +191,79 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
   const algumCriterio = historico.some(temCriterio);
   const algumPdf = historico.some((h) => h.auditoria?.link);
 
+  // ---- relatório em PDF: o mesmo conteúdo da página, sem a posição no ranking (o arquivo circula fora do portal) ----
+  const mesesComDado = [...new Set([...loja.serie.map((p) => p.mes), ...ind.map((i) => i.mes)])].sort().reverse();
+  const eixoPdf = eixo.slice(-12); // no papel, mais de 12 meses não cabem no gráfico; a tabela traz todos
+  const tituloCriterios = `Critérios da auditoria de ${comCriterios?.mes ? nomeMesAno(comCriterios.mes) : 'mês não informado'}`;
+  const relatorio: DadosRelatorio | null = mesesComDado.length
+    ? {
+        arquivo: `Relatorio_${loja.id}_${nomeDeArquivo(loja.bairro)}_${mesesComDado[0]}.pdf`,
+        bairro: loja.bairro,
+        codigo: loja.id,
+        ate: nomeMesAno(mesesComDado[0]),
+        fatos: [
+          { rotulo: 'Franqueado', valor: loja.franqueado },
+          { rotulo: 'Consultoria Prisma', valor: loja.consultor ?? '' },
+          { rotulo: 'Formato', valor: loja.formato ?? '' },
+          { rotulo: 'Aberta em', valor: abertura(loja.abertura) },
+          { rotulo: 'Situação da loja', valor: loja.status ?? '' },
+        ].filter((f) => f.valor),
+        nota: {
+          rotulo: atual ? `Nota de auditoria em ${nomeMesAno(atual.mes)}` : 'Nota de auditoria',
+          valor: atual ? fmtNota.format(atual.nota) : null,
+          tipo: tipoSituacao(status, atual?.nota ?? null),
+          status: status ?? '',
+          texto: atual ? frases.join(' ') : 'Esta loja ainda não tem auditoria lançada.',
+        },
+        grafico: {
+          pontos: loja.serie
+            .filter((p) => eixoPdf.includes(p.mes))
+            .map((p) => ({ indice: eixoPdf.indexOf(p.mes), nota: p.nota, texto: fmtNota.format(p.nota) })),
+          meses: eixoPdf.map(mesCurto),
+          dominio,
+          padrao: PADRAO,
+          rotuloPadrao: `padrão ${padraoTexto}`,
+        },
+        criterios:
+          comCriterios && criterios.length
+            ? {
+                titulo: tituloCriterios,
+                itens: criterios.map((c) => ({
+                  rotulo: c.rotulo,
+                  nota: c.nota,
+                  texto: fmtNota.format(c.nota),
+                  abaixo: c.nota < PADRAO,
+                })),
+                observacoes,
+                link: comCriterios.link,
+              }
+            : null,
+        indicadores: ultimoInd
+          ? {
+              titulo: `Indicadores de ${nomeMesAno(ultimoInd.mes)}`,
+              apoio: anteriorInd ? `Variação contra ${nomeMes(anteriorInd.mes)}` : '',
+              itens: cartoes.map(({ rotulo, valor, delta }) => ({ rotulo, valor, delta })),
+            }
+          : null,
+        meses: mesesComDado.map((m) => {
+          const h = historico.find((x) => x.mes === m);
+          const i = ind.find((x) => x.mes === m);
+          const tipo = tipoSituacao(h?.status ?? null, h?.nota ?? null);
+          return {
+            mes: comMaiuscula(nomeMesAno(m)),
+            nota: h ? fmtNota.format(h.nota) : '',
+            variacao: !h || h.delta === null ? '' : h.delta === 0 ? '0,0' : fmtVariacao.format(h.delta),
+            tipo,
+            situacao: h ? rotuloSituacao(tipo, h.status) : '',
+            faturamento: i?.faturamento == null ? '' : moeda.format(i.faturamento),
+            ticket: i?.ticket_medio == null ? '' : moedaCentavos.format(i.ticket_medio),
+            clientes: i?.clientes == null ? '' : inteiro.format(i.clientes),
+            nps: i?.nps == null ? '' : inteiro.format(i.nps),
+          };
+        }),
+      }
+    : null;
+
   return (
     <>
       {(ehPrisma || variasLojas) && (
@@ -241,16 +328,19 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
           )}
           <p className="metrica-sub" style={{ marginTop: 8 }}>
             {atual
-              ? frases.join(' ')
+              ? [...frases, fraseRanking].filter(Boolean).join(' ')
               : 'Esta loja ainda não tem auditoria lançada. Quando o bot ler o primeiro PDF dela no Drive, a nota aparece aqui.'}
           </p>
-          {pdfAtual && atual && (
-            <p className="loja-acao">
-              <a href={pdfAtual} target="_blank" rel="noopener noreferrer" className="btn btn-primario">
-                Abrir o PDF da auditoria de {nomeMes(atual.mes)}
-                <Icone nome="externo" />
-              </a>
-            </p>
+          {(pdfAtual || relatorio) && (
+            <div className="loja-acao">
+              {pdfAtual && atual && (
+                <a href={pdfAtual} target="_blank" rel="noopener noreferrer" className="btn btn-primario">
+                  Abrir o PDF da auditoria de {nomeMes(atual.mes)}
+                  <Icone nome="externo" />
+                </a>
+              )}
+              {relatorio && <BaixarRelatorio dados={relatorio} />}
+            </div>
           )}
         </section>
 
@@ -284,7 +374,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
       {comCriterios && criterios.length > 0 && (
         <section className="secao" aria-labelledby="t-criterios">
           <div className="secao-topo">
-            <h2 id="t-criterios">Critérios da auditoria de {comCriterios.mes ? nomeMesAno(comCriterios.mes) : 'mês não informado'}</h2>
+            <h2 id="t-criterios">{tituloCriterios}</h2>
             <p className="apoio pequeno">
               {plural(criterios.filter((c) => c.nota < PADRAO).length, 'critério', 'critérios', 'Nenhum critério')} abaixo de{' '}
               {padraoTexto}

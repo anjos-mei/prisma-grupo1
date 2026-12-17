@@ -9,7 +9,7 @@ A equipe Prisma vê a rede inteira; cada franqueado entra e vê só as próprias
 |---|---|---|
 | Login | `/login` | E-mail e senha (Supabase Auth), com um olho no campo de senha para ver o que foi digitado. Sem as chaves do banco, vira um seletor de perfil de demonstração. |
 | Visão da rede | `/` | Nota média do mês, distribuição das lojas em volta do padrão 7,0, lista "Precisa de ação", lista "De olho" e o ranking ordenável. Faturamento total, ticket médio, clientes e NPS da rede. A equipe Prisma pode filtrar por consultor. |
-| Página da loja | `/lojas/GD-007` | Nota atual, gráfico mês a mês, critérios da última auditoria, indicadores (faturamento, ticket, clientes, NPS) e histórico com os links dos PDFs. |
+| Página da loja | `/lojas/GD-007` | Nota atual, gráfico mês a mês, critérios da última auditoria, indicadores (faturamento, ticket, clientes, NPS) e histórico com os links dos PDFs. Botão que baixa o relatório da loja em PDF. |
 | Central de auditorias | `/auditorias` | Todos os arquivos que o bot leu do Drive, 50 por página, com busca e filtros por loja, mês e bairro (guardados no endereço da página). |
 
 O site busca os dados de novo sozinho a cada minuto, então uma auditoria nova que o bot gravar aparece sem recarregar.
@@ -82,6 +82,7 @@ Para saber qual versão está no ar, veja a etiqueta `<meta name="versao">` no c
 - **Padrão da rede: nota 7,0.** Abaixo disso a loja entra em "Precisa de ação" (nos PDFs o status é "Plano de ação necessário").
 - **Mês da rede:** é o mês mais recente em que mais da metade das lojas já tem nota. Um mês que está só começando (ex.: 1 de 32 auditorias de dezembro) aparece num destaque "em andamento" no topo da Visão da rede e na página da loja, sem mexer na média nem no ranking.
 - **Indicadores da rede**: faturamento e clientes são somados; ticket médio é faturamento total ÷ clientes totais (não a média dos tickets); NPS é a média das lojas. O mês é o último em que mais da metade das lojas tem dados, e a variação compara só as lojas presentes nos dois meses.
+- **Relatório da loja em PDF** (`lib/relatorio.ts`): montado no navegador com a jsPDF, só com os dados que a página já mostra para aquela pessoa. Não traz a posição no ranking, porque o arquivo circula fora do portal.
 - **Filtro por consultor** (`/?consultor=Rita+Campos`, só para a equipe Prisma): média, listas e tabela passam a ser das lojas daquele consultor. O mês da rede e a posição no ranking continuam os da rede inteira.
 - **Nota do mês:** se o bot leu um PDF de auditoria daquele mês, vale a nota do PDF; senão, vale a `nota_auditoria` da tabela `indicadores`.
 - **De olho:** loja no padrão, mas que caiu 2 meses seguidos ou mais e está a menos de 1 ponto do 7,0.
