@@ -4,22 +4,48 @@ import { redirect } from 'next/navigation';
 import { Espectro } from '@/components/espectro';
 import { FiltroConsultor } from '@/components/filtro-consultor';
 import { Icone } from '@/components/icone';
-import { Delta, NomeLoja, rotuloSituacao, Situacao, Sparkline, Vazio } from '@/components/pecas';
+import {
+  Delta,
+  ListaIndicadores,
+  NomeLoja,
+  rotuloSituacao,
+  Situacao,
+  Sparkline,
+  Vazio,
+  type ItemIndicador,
+} from '@/components/pecas';
 import {
   dominioNotas,
   emRisco,
   MARGEM_RISCO,
+  mesesDosIndicadores,
   PADRAO,
   piorCriterio,
   redeDoConsultor,
+  resumirIndicadores,
   resumirRede,
   statusDaNota,
   tendencia,
   tipoSituacao,
   type LojaResumo,
+  type ValoresIndicadores,
 } from '@/lib/calculos';
 import { carregarDados } from '@/lib/dados';
-import { mesCurto, nomeMes, nomeMesAno, nota as fmtNota, ordenar, plural, semAcento } from '@/lib/formato';
+import {
+  emPontos,
+  inteiro,
+  mesCurto,
+  moeda,
+  moedaCentavos,
+  nomeMes,
+  nomeMesAno,
+  nota as fmtNota,
+  ordenar,
+  parte,
+  pct,
+  plural,
+  semAcento,
+} from '@/lib/formato';
 import { obterSessao } from '@/lib/sessao';
 
 const comMaiusculaMes = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -44,6 +70,29 @@ const COMPARAR: Record<Coluna, (a: LojaResumo, b: LojaResumo) => number> = {
 };
 
 const umaCasa = (v: number) => Math.round(v * 10) / 10;
+
+const INDICADORES: { campo: keyof ValoresIndicadores; rotulo: string; formato: Intl.NumberFormat; somado: boolean }[] = [
+  { campo: 'faturamento', rotulo: 'Faturamento total', formato: moeda, somado: true },
+  { campo: 'ticket_medio', rotulo: 'Ticket médio', formato: moedaCentavos, somado: false },
+  { campo: 'clientes', rotulo: 'Clientes atendidos', formato: inteiro, somado: true },
+  { campo: 'nps', rotulo: 'NPS médio das lojas', formato: inteiro, somado: false },
+];
+
+/** NPS varia em pontos inteiros; o resto, em %. Abaixo de 0,05% a conta arredonda para zero: "estável". */
+function variacaoInd(
+  campo: keyof ValoresIndicadores,
+  par: { atual: ValoresIndicadores; anterior: ValoresIndicadores } | null,
+): ItemIndicador['delta'] {
+  const a = par?.atual[campo] ?? null;
+  const b = par?.anterior[campo] ?? null;
+  if (a === null || !b) return null;
+  if (campo === 'nps') {
+    const dif = Math.round(a) - Math.round(b);
+    return { sinal: dif, texto: dif === 0 ? 'estável' : emPontos(dif) };
+  }
+  const dif = Math.round((a / b - 1) * 1000) / 1000;
+  return { sinal: dif, texto: dif === 0 ? 'estável' : pct.format(dif) };
+}
 
 function periodo(primeiro: string, ultimo: string) {
   if (primeiro === ultimo) return `Notas de auditoria de ${nomeMesAno(ultimo)}.`;
@@ -125,6 +174,47 @@ export default async function PaginaRede({
     cobertura += `; a ${s.id} ${/reforma/i.test(s.status ?? '') ? 'está em reforma' : 'ficou sem auditoria no mês'}`;
   } else if (semNota.length > 1) {
     cobertura += `; ${semNota.length} ficaram sem auditoria no mês`;
+  }
+
+  // ---- indicadores: somados na rede inteira ou só nas lojas do consultor, sempre no mesmo mês ----
+  const mesesInd = mesesDosIndicadores(redeInteira.lojas);
+  const ind = resumirIndicadores(rede.lojas, mesesInd);
+  const indRede = consultor ? resumirIndicadores(redeInteira.lojas, mesesInd) : null;
+  const itensInd: ItemIndicador[] = ind
+    ? INDICADORES.map(({ campo, rotulo, formato, somado }) => {
+        const valor = ind.valores[campo];
+        const daRede = indRede?.valores[campo] ?? null;
+        const serie = ind.serie.flatMap((p) => (p[campo] === null ? [] : [{ mes: p.mes, v: p[campo] }]));
+        const media = serie.reduce((t, p) => t + p.v, 0) / (serie.length || 1);
+        return {
+          rotulo,
+          valor: valor === null ? null : formato.format(valor),
+          delta: variacaoInd(campo, ind.mesmasLojas),
+          comparacao:
+            valor === null || daRede === null
+              ? null
+              : somado
+                ? `${parte.format(valor / daRede)} do total da rede`
+                : `na rede: ${formato.format(daRede)}`,
+          serie: serie.map((p) => p.v),
+          faixaMinima: campo === 'nps' ? 20 : media * 0.2,
+          descricao: serie.length
+            ? `${rotulo} de ${mesCurto(serie[0].mes)} a ${mesCurto(serie.at(-1)!.mes)}: de ${formato.format(serie[0].v)} para ${formato.format(serie.at(-1)!.v)}`
+            : rotulo,
+        };
+      })
+    : [];
+
+  // loja que parou de mandar dados sai da soma e derruba a linha: melhor dizer do que deixar parecer queda de venda
+  let coberturaInd = '';
+  if (ind && ind.lojasNoMes < total) {
+    const fora = rede.lojas.filter((l) => !l.indicadores.some((i) => i.mes === ind.mes));
+    const ultimo = fora[0].indicadores.filter((i) => i.mes < ind.mes).at(-1)?.mes;
+    coberturaInd = `Soma de ${ind.lojasNoMes} das ${total} lojas`;
+    coberturaInd +=
+      fora.length > 1
+        ? `: ${fora.length} estão sem dados no mês.`
+        : `: a ${fora[0].id}${/reforma/i.test(fora[0].status ?? '') ? ', em reforma,' : ''} ${ultimo ? `só tem dados até ${nomeMes(ultimo)}` : 'ainda não tem dados'}.`;
   }
 
   // ---- ordenação da tabela (guardada no endereço) ----
@@ -375,6 +465,25 @@ export default async function PaginaRede({
           </section>
         )}
       </div>
+
+      {ind && (
+        <section className="secao" aria-labelledby="t-indicadores">
+          <div className="secao-topo">
+            <h2 id="t-indicadores">
+              Indicadores {deQuem} em {nomeMes(ind.mes)}
+            </h2>
+            {ind.mesAnterior && (
+              <p className="apoio pequeno">
+                Variação contra {nomeMes(ind.mesAnterior)}, nas mesmas lojas; linha de {nomeMes(ind.serie[0].mes)} a {nomeMes(ind.mes)}
+              </p>
+            )}
+          </div>
+          <ListaIndicadores itens={itensInd} />
+          <p className="indicadores-nota">
+            Ticket médio é o faturamento dividido pelos clientes.{coberturaInd && ` ${coberturaInd}`}
+          </p>
+        </section>
+      )}
 
       <section className="secao" aria-labelledby="t-ranking">
         <div className="secao-topo">

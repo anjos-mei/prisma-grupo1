@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GraficoNota } from '@/components/grafico-nota';
 import { Icone } from '@/components/icone';
-import { Delta, rotuloSituacao, Situacao, Sparkline } from '@/components/pecas';
+import { Delta, ListaIndicadores, rotuloSituacao, Situacao, type ItemIndicador } from '@/components/pecas';
 import { CRITERIOS, dominioNotas, PADRAO, resumirRede, statusDaNota, tendencia, tipoSituacao } from '@/lib/calculos';
 import { carregarDados } from '@/lib/dados';
 import {
   abertura,
+  emPontos,
   inteiro,
   mesCurto,
   moeda,
@@ -42,7 +43,6 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
 }
 
 const umaCasa = (v: number) => Math.round(v * 10) / 10;
-const pontos = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0, signDisplay: 'exceptZero' });
 const comMaiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const lista = new Intl.ListFormat('pt-BR', { type: 'conjunction' });
 const ABREVIADO: Record<string, string> = {
@@ -135,37 +135,34 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
   };
   const difNps =
     typeof ultimoInd?.nps === 'number' && typeof anteriorInd?.nps === 'number' ? ultimoInd.nps - anteriorInd.nps : null;
-  const cartoes = ultimoInd
+  const emPct = (v: number | null) => (v === null ? null : { sinal: v, texto: v === 0 ? 'igual' : pct.format(v) });
+  const cartoes: ItemIndicador[] = ultimoInd
     ? [
         {
           rotulo: 'Faturamento',
           valor: ultimoInd.faturamento === null ? null : moeda.format(ultimoInd.faturamento),
-          delta: variacaoPct('faturamento'),
-          deltaTexto: (v: number) => pct.format(v),
+          delta: emPct(variacaoPct('faturamento')),
           serie: serieDe('faturamento'),
         },
         {
           rotulo: 'Ticket médio',
           valor: ultimoInd.ticket_medio === null ? null : moedaCentavos.format(ultimoInd.ticket_medio),
-          delta: variacaoPct('ticket_medio'),
-          deltaTexto: (v: number) => pct.format(v),
+          delta: emPct(variacaoPct('ticket_medio')),
           serie: serieDe('ticket_medio'),
         },
         {
           rotulo: 'Clientes atendidos',
           valor: ultimoInd.clientes === null ? null : inteiro.format(ultimoInd.clientes),
-          delta: variacaoPct('clientes'),
-          deltaTexto: (v: number) => pct.format(v),
+          delta: emPct(variacaoPct('clientes')),
           serie: serieDe('clientes'),
         },
         {
           rotulo: 'NPS',
           valor: ultimoInd.nps === null ? null : inteiro.format(ultimoInd.nps),
-          delta: difNps,
-          deltaTexto: (v: number) => `${pontos.format(v)} ${Math.abs(v) === 1 ? 'ponto' : 'pontos'}`,
+          delta: difNps === null ? null : { sinal: difNps, texto: difNps === 0 ? 'igual' : emPontos(difNps) },
           serie: serieDe('nps'),
         },
-      ]
+      ].map((c) => ({ ...c, descricao: `${c.rotulo} de ${mesCurto(ind[0].mes)} a ${mesCurto(ultimoInd.mes)}` }))
     : [];
 
   // ---- histórico: um mês por linha, do mais novo para o mais antigo ----
@@ -333,31 +330,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
             <h2 id="t-indicadores">Indicadores de {nomeMesAno(ultimoInd.mes)}</h2>
             {anteriorInd && <p className="apoio pequeno">Variação contra {nomeMes(anteriorInd.mes)}; linha com os últimos meses</p>}
           </div>
-          <dl className="indicadores">
-            {cartoes.map((c) => (
-              <div key={c.rotulo} className="indicador">
-                <dt>{c.rotulo}</dt>
-                <dd>
-                  <p className="indicador-valor">{c.valor ?? 'sem dado'}</p>
-                  {c.delta !== null && (
-                    <p className="indicador-sub">
-                      <span className="delta">
-                        <Icone nome={c.delta > 0 ? 'sobe' : c.delta < 0 ? 'desce' : 'igual'} className="ic-p" />
-                        {c.delta === 0 ? 'igual' : c.deltaTexto(c.delta)}
-                      </span>
-                    </p>
-                  )}
-                  {c.serie.length > 1 && (
-                    <Sparkline
-                      valores={c.serie}
-                      largura={120}
-                      descricao={`${c.rotulo} de ${mesCurto(ind[0].mes)} a ${mesCurto(ultimoInd.mes)}`}
-                    />
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ListaIndicadores itens={cartoes} />
           <details className="dados">
             <summary>Ver os indicadores mês a mês</summary>
             <div className="tabela" data-rola="">

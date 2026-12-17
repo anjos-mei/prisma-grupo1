@@ -190,6 +190,77 @@ export function redeDoConsultor(rede: ResumoRede, consultor: string): ResumoRede
   };
 }
 
+/** Os quatro indicadores de um mês, somados ou em média, para um grupo de lojas. */
+export type ValoresIndicadores = {
+  faturamento: number | null;
+  ticket_medio: number | null;
+  clientes: number | null;
+  nps: number | null;
+};
+
+export type IndicadoresRede = {
+  mes: string;
+  mesAnterior: string | null;
+  /** lojas do grupo que têm dados no mês */
+  lojasNoMes: number;
+  valores: ValoresIndicadores;
+  /** os dois meses só com as lojas presentes em ambos, para uma loja que fechou ou abriu não virar queda ou alta */
+  mesmasLojas: { atual: ValoresIndicadores; anterior: ValoresIndicadores } | null;
+  serie: ({ mes: string } & ValoresIndicadores)[];
+};
+
+/** Meses em que mais da metade das lojas tem indicadores: mesma regra do mês da rede nas notas. */
+export function mesesDosIndicadores(lojas: LojaResumo[]) {
+  const cobertura = new Map<string, number>();
+  for (const l of lojas) for (const i of l.indicadores) cobertura.set(i.mes, (cobertura.get(i.mes) ?? 0) + 1);
+  const minimo = Math.floor(lojas.filter((l) => l.indicadores.length > 0).length * COBERTURA_MINIMA) + 1;
+  return [...cobertura.keys()].filter((m) => cobertura.get(m)! >= minimo).sort();
+}
+
+/** Indicadores de um grupo de lojas no último dos meses recebidos (os da rede inteira, mesmo com filtro). */
+export function resumirIndicadores(lojas: LojaResumo[], meses: string[]): IndicadoresRede | null {
+  const mes = meses.at(-1);
+  if (!mes) return null;
+  const mesAnterior = meses.at(-2) ?? null;
+  const noMes = (m: string) => lojas.flatMap((l) => l.indicadores.filter((i) => i.mes === m));
+  const doMes = noMes(mes);
+  const doAnterior = mesAnterior ? noMes(mesAnterior) : [];
+  const tem = (linhas: Indicador[], id: string) => linhas.some((i) => i.loja_id === id);
+  return {
+    mes,
+    mesAnterior,
+    lojasNoMes: doMes.length,
+    valores: juntarIndicadores(doMes),
+    mesmasLojas: mesAnterior
+      ? {
+          atual: juntarIndicadores(doMes.filter((i) => tem(doAnterior, i.loja_id))),
+          anterior: juntarIndicadores(doAnterior.filter((i) => tem(doMes, i.loja_id))),
+        }
+      : null,
+    serie: meses.map((m) => ({ mes: m, ...juntarIndicadores(noMes(m)) })),
+  };
+}
+
+/**
+ * Faturamento e clientes são somados. Ticket médio é faturamento ÷ clientes, não a média dos tickets:
+ * senão uma loja pequena pesaria o mesmo que uma grande. NPS é a média das lojas, como a nota,
+ * porque a base não diz quantas respostas cada loja teve.
+ */
+function juntarIndicadores(linhas: Indicador[]): ValoresIndicadores {
+  const validos = (campo: 'faturamento' | 'clientes' | 'nps') =>
+    linhas.map((i) => numero(i[campo])).filter((v): v is number => v !== null && !Number.isNaN(v));
+  const soma = (v: number[]) => (v.length ? v.reduce((s, x) => s + x, 0) : null);
+  const pares = linhas
+    .map((i) => ({ fat: numero(i.faturamento), cli: numero(i.clientes) }))
+    .filter((x): x is { fat: number; cli: number } => x.fat !== null && Boolean(x.cli));
+  return {
+    faturamento: soma(validos('faturamento')),
+    clientes: soma(validos('clientes')),
+    ticket_medio: pares.length ? soma(pares.map((x) => x.fat))! / soma(pares.map((x) => x.cli))! : null,
+    nps: mediaDe(validos('nps')),
+  };
+}
+
 /** Status da auditoria escrito pelo consultor; se não houver PDF, segue a regra do padrão. */
 export function statusDaNota(p: PontoNota | null): string | null {
   if (!p) return null;

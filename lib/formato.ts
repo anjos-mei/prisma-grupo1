@@ -20,6 +20,11 @@ export const pct = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
   signDisplay: 'exceptZero',
 });
+/** '18%', sem sinal: parte de um total */
+export const parte = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 });
+const pontosComSinal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+/** '+1 ponto', '-3 pontos' */
+export const emPontos = (v: number) => `${pontosComSinal.format(v)} ${Math.abs(v) === 1 ? 'ponto' : 'pontos'}`;
 
 const SP = 'America/Sao_Paulo';
 export const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: SP });

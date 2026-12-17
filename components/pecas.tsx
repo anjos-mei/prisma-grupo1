@@ -37,23 +37,31 @@ export function Delta({ valor }: { valor: number | null }) {
   );
 }
 
-/** Minigráfico de uma série. Para notas, usa a escala fixa e mostra a linha do padrão. */
+/**
+ * Minigráfico de uma série. Para notas, usa a escala fixa e mostra a linha do padrão.
+ * `faixaMinima` abre a escala de séries quase paradas, para uma variação de centavos não parecer um salto.
+ */
 export function Sparkline({
   valores,
   descricao,
   escala,
+  faixaMinima = 0,
   largura = 96,
   altura = 28,
 }: {
   valores: number[];
   descricao: string;
   escala?: [number, number];
+  faixaMinima?: number;
   largura?: number;
   altura?: number;
 }) {
   if (valores.length < 2) return null;
-  const min = escala ? escala[0] : Math.min(...valores);
-  const max = escala ? escala[1] : Math.max(...valores);
+  let [min, max] = escala ?? [Math.min(...valores), Math.max(...valores)];
+  if (max - min < faixaMinima) {
+    const meio = (min + max) / 2;
+    [min, max] = [meio - faixaMinima / 2, meio + faixaMinima / 2];
+  }
   const faixa = max - min || 1;
   const x = (i: number) => (i / (valores.length - 1)) * (largura - 6) + 3;
   const y = (v: number) => altura - 3 - ((Math.max(min, Math.min(max, v)) - min) / faixa) * (altura - 6);
@@ -64,6 +72,46 @@ export function Sparkline({
       <polyline points={pontos} className="spark-linha" />
       <circle cx={x(valores.length - 1)} cy={y(valores.at(-1)!)} r={2.25} className="spark-ponto" />
     </svg>
+  );
+}
+
+export type ItemIndicador = {
+  rotulo: string;
+  valor: string | null;
+  /** variação contra o mês anterior: o sinal escolhe a seta */
+  delta: { sinal: number; texto: string } | null;
+  /** valor da rede inteira, quando a tela mostra só parte das lojas */
+  comparacao?: string | null;
+  serie: number[];
+  faixaMinima?: number;
+  descricao: string;
+};
+
+/** Faturamento, ticket, clientes e NPS: número, variação e minigráfico. Usado na loja e na Visão da rede. */
+export function ListaIndicadores({ itens }: { itens: ItemIndicador[] }) {
+  return (
+    <dl className="indicadores">
+      {itens.map((c) => (
+        <div key={c.rotulo} className="indicador">
+          <dt>{c.rotulo}</dt>
+          <dd>
+            <p className="indicador-valor">{c.valor ?? 'sem dado'}</p>
+            {c.delta && (
+              <p className="indicador-sub">
+                <span className="delta">
+                  <Icone nome={c.delta.sinal > 0 ? 'sobe' : c.delta.sinal < 0 ? 'desce' : 'igual'} className="ic-p" />
+                  {c.delta.texto}
+                </span>
+              </p>
+            )}
+            {c.comparacao && <p className="indicador-sub">{c.comparacao}</p>}
+            {c.serie.length > 1 && (
+              <Sparkline valores={c.serie} largura={120} faixaMinima={c.faixaMinima} descricao={c.descricao} />
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
