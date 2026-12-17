@@ -5,9 +5,9 @@ import { Espectro } from '@/components/espectro';
 import { FiltroConsultor } from '@/components/filtro-consultor';
 import { Icone } from '@/components/icone';
 import { IconeOrdem } from '@/components/icone-ordem';
+import { IndicadoresRede, type DetalheIndicador, type MesIndicador } from '@/components/indicadores-rede';
 import {
   Delta,
-  ListaIndicadores,
   NomeLoja,
   rotuloSituacao,
   Situacao,
@@ -38,6 +38,7 @@ import {
   mesCurto,
   moeda,
   moedaCentavos,
+  moedaCurta,
   nomeMes,
   nomeMesAno,
   nota as fmtNota,
@@ -72,12 +73,45 @@ const COMPARAR: Record<Coluna, (a: LojaResumo, b: LojaResumo) => number> = {
 
 const umaCasa = (v: number) => Math.round(v * 10) / 10;
 
-const INDICADORES: { campo: keyof ValoresIndicadores; rotulo: string; formato: Intl.NumberFormat; somado: boolean }[] = [
-  { campo: 'faturamento', rotulo: 'Faturamento total', formato: moeda, somado: true },
-  { campo: 'ticket_medio', rotulo: 'Ticket médio', formato: moedaCentavos, somado: false },
-  { campo: 'clientes', rotulo: 'Clientes atendidos', formato: inteiro, somado: true },
-  { campo: 'nps', rotulo: 'NPS médio das lojas', formato: inteiro, somado: false },
+// eixo do gráfico grande: números curtos ("R$ 5,2 mi", "158 mil", "R$ 32,5")
+const moedaEixo = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+
+const INDICADORES: {
+  campo: keyof ValoresIndicadores;
+  rotulo: string;
+  /** título do painel, seguido de "da rede", "das lojas de Juliana Sá"... */
+  titulo: string;
+  formato: Intl.NumberFormat;
+  eixo: Intl.NumberFormat;
+  somado: boolean;
+  explicacao: string;
+}[] = [
+  { campo: 'faturamento', rotulo: 'Faturamento total', titulo: 'Faturamento total', formato: moeda, eixo: moedaCurta, somado: true, explicacao: 'Soma das lojas com dados no mês.' },
+  { campo: 'ticket_medio', rotulo: 'Ticket médio', titulo: 'Ticket médio', formato: moedaCentavos, eixo: moedaEixo, somado: false, explicacao: 'Ticket médio é o faturamento dividido pelos clientes.' },
+  { campo: 'clientes', rotulo: 'Clientes atendidos', titulo: 'Clientes atendidos', formato: inteiro, eixo: compacto, somado: true, explicacao: 'Soma das lojas com dados no mês.' },
+  { campo: 'nps', rotulo: 'NPS médio das lojas', titulo: 'NPS médio', formato: inteiro, eixo: inteiro, somado: false, explicacao: 'NPS médio é a média simples das lojas.' },
 ];
+
+/** Marcas redondas do eixo do gráfico grande (3 a 5 linhas). Série quase parada ganha uma faixa mínima, como no minigráfico. */
+function escalaDoEixo(valores: number[], faixaMinima: number) {
+  let min = Math.min(...valores);
+  let max = Math.max(...valores);
+  const faixa = Math.max(faixaMinima, max - min) || 1;
+  if (max - min < faixa) {
+    const meio = (min + max) / 2;
+    [min, max] = [meio - faixa / 2, meio + faixa / 2];
+  }
+  const bruto = (max - min) / 3;
+  const ordem = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].map((f) => f * ordem).find((p) => p >= bruto)!;
+  // faixa mínima não leva o eixo de clientes ou de faturamento para baixo de zero
+  const inicio = Math.floor((Math.min(...valores) >= 0 ? Math.max(0, min) : min) / passo) * passo;
+  const fim = Math.ceil(max / passo) * passo;
+  const marcas: number[] = [];
+  for (let k = 0; inicio + k * passo <= fim + passo / 1000; k++) marcas.push(Math.round((inicio + k * passo) / passo) * passo);
+  return { dominio: [inicio, fim] as [number, number], marcas };
+}
 
 /** NPS varia em pontos inteiros; o resto, em %. Abaixo de 0,05% a conta arredonda para zero: "estável". */
 function variacaoInd(
@@ -208,6 +242,12 @@ export default async function PaginaRede({
       })
     : [];
 
+  // ---- painel de cada indicador: o gráfico grande, mês a mês ----
+  const periodoInd =
+    ind && ind.serie.length
+      ? `De ${ind.serie[0].mes.slice(0, 4) === ind.mes.slice(0, 4) ? nomeMes(ind.serie[0].mes) : nomeMesAno(ind.serie[0].mes)} a ${nomeMesAno(ind.mes)}`
+      : '';
+
   // loja que parou de mandar dados sai da soma e derruba a linha: melhor dizer do que deixar parecer queda de venda
   let coberturaInd = '';
   if (ind && ind.lojasNoMes < total) {
@@ -219,6 +259,52 @@ export default async function PaginaRede({
         ? `: ${fora.length} estão sem dados no mês.`
         : `: a ${fora[0].id}${/reforma/i.test(fora[0].status ?? '') ? ', em reforma,' : ''} ${ultimo ? `só tem dados até ${nomeMes(ultimo)}` : 'ainda não tem dados'}.`;
   }
+
+  const detalhesInd: DetalheIndicador[] = ind
+    ? INDICADORES.map(({ campo, titulo, formato, eixo, explicacao }, n) => {
+        const meses: (MesIndicador & { mes: string })[] = ind.serie.map((p, k) => {
+          const v = p[campo];
+          const antes = k > 0 ? ind.serie[k - 1].mes : null;
+          const delta = antes && p.mesmasLojas ? variacaoInd(campo, p.mesmasLojas) : null;
+          return {
+            mes: p.mes,
+            nome: nomeMesAno(p.mes),
+            curto: mesCurto(p.mes),
+            valor: v,
+            texto: v === null ? null : formato.format(v),
+            variacao:
+              delta && antes
+                ? { sinal: delta.sinal, texto: delta.sinal === 0 ? `igual a ${nomeMes(antes)}` : `${delta.texto} contra ${nomeMes(antes)}` }
+                : null,
+            cobertura: p.lojas < total ? `${p.lojas} de ${total} lojas` : null,
+          };
+        });
+        const comValor = meses.filter((m): m is typeof m & { valor: number } => m.valor !== null);
+        const maior = comValor.reduce<(typeof comValor)[number] | null>((a, m) => (!a || m.valor > a.valor ? m : a), null);
+        const menor = comValor.reduce<(typeof comValor)[number] | null>((a, m) => (!a || m.valor < a.valor ? m : a), null);
+        const escala = escalaDoEixo(
+          comValor.map((m) => m.valor),
+          campo === 'nps' ? 20 : (itensInd[n].faixaMinima ?? 0),
+        );
+        return {
+          titulo: `${titulo} ${deQuem}`,
+          periodo: periodoInd,
+          ultimo: meses.at(-1) ?? null,
+          resumo:
+            maior && menor && comValor.length > 2 && maior.valor !== menor.valor
+              ? `O maior mês foi ${nomeMes(maior.mes)}, com ${maior.texto}${maior.cobertura ? ` (${maior.cobertura})` : ''}, e o menor foi ${nomeMes(menor.mes)}, com ${menor.texto}${menor.cobertura ? ` (${menor.cobertura})` : ''}.`
+              : null,
+          notas: [
+            explicacao,
+            'A variação de cada mês compara só as lojas que têm dados nos dois meses.',
+            ...(coberturaInd ? [campo === 'nps' ? coberturaInd.replace(/^Soma/, 'Média') : coberturaInd] : []),
+          ],
+          marcas: escala.marcas.map((v) => ({ v, texto: eixo.format(v) })),
+          dominio: escala.dominio,
+          meses: meses.map(({ mes: _mes, ...m }) => m),
+        };
+      })
+    : [];
 
   // ---- ordenação da tabela (guardada no endereço) ----
   const coluna: Coluna = COLUNAS.find((c) => c === sp.ordem) ?? 'nota';
@@ -487,7 +573,7 @@ export default async function PaginaRede({
               </p>
             )}
           </div>
-          <ListaIndicadores itens={itensInd} />
+          <IndicadoresRede itens={itensInd} detalhes={detalhesInd} />
           <p className="indicadores-nota">
             Ticket médio é o faturamento dividido pelos clientes.{coberturaInd && ` ${coberturaInd}`}
           </p>

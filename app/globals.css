@@ -1967,3 +1967,181 @@ details.dados .tabela {
   color: var(--text-2);
   font-size: 12px;
 }
+
+/* ---------- indicadores da rede: o card abre o gráfico grande do indicador ---------- */
+/* o card inteiro é o alvo do clique; o fundo e o ícone respondem ao mouse */
+.indicador:has(> dd > .indicador-abrir) {
+  position: relative;
+  margin: calc(-1 * var(--space-3));
+  padding: var(--space-3);
+  border-radius: 8px;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
+}
+.indicador:has(> dd > .indicador-abrir) dt {
+  padding-right: var(--space-6);
+}
+.indicador-abrir {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.indicador-abrir .ic {
+  width: 16px;
+  height: 16px;
+}
+.indicador-abrir:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+@media (hover: hover) {
+  .indicador:has(> dd > .indicador-abrir:hover) {
+    background: var(--surface-1);
+  }
+  .indicador-abrir:hover {
+    color: var(--text-1);
+  }
+}
+.indicador:has(> dd > .indicador-abrir:active) {
+  scale: 0.98;
+}
+
+/* o painel: no computador, no meio da tela; no celular, preso embaixo */
+.painel-ind {
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--painel);
+  box-shadow: var(--sombra-painel);
+  color: var(--text-1);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.painel-ind::backdrop {
+  background: oklch(15% 0.02 260 / 0.5);
+}
+/* a página de trás não rola com o painel aberto; o espaço da barra de rolagem fica, e nada pula de lugar */
+html:has(.painel-ind[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.painel-ind-corpo {
+  padding: var(--space-6);
+}
+.painel-ind-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.painel-ind-topo h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.painel-ind-topo .btn-icone {
+  flex: none;
+  margin: -10px -10px 0 0;
+}
+.painel-ind-numero {
+  margin-top: var(--space-6);
+}
+.painel-ind-valor {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.painel-ind-resumo {
+  margin-top: var(--space-3);
+  max-width: 64ch;
+  color: var(--text-2);
+}
+.grafico-ind {
+  margin: var(--space-6) 0 0;
+}
+.grafico-ind .grafico-area {
+  height: 240px;
+  margin-top: 0;
+}
+.grafico-ind .grafico-plot {
+  inset: 24px 16px 0 72px;
+  cursor: crosshair;
+}
+.grafico-ind .grafico-ty {
+  left: -72px;
+  width: 64px;
+  white-space: nowrap;
+}
+.grafico-ind .grafico-x {
+  margin: var(--space-3) 16px 0 72px;
+}
+/* o painel tem fundo próprio: o contorno dos pontos e o fundo do rótulo seguem ele */
+.grafico-ind .grafico-ponto {
+  box-shadow: 0 0 0 2px var(--painel);
+}
+.grafico-ind .grafico-ponto[data-ativo] {
+  box-shadow:
+    0 0 0 2px var(--painel),
+    0 0 0 4px var(--border-forte);
+}
+.grafico-ind .grafico-valor {
+  background: var(--painel);
+  box-shadow: 0 0 0 2px var(--painel);
+  white-space: nowrap;
+}
+/* a dica do primeiro e do último mês não passa da borda do gráfico */
+.dica-ind[data-lado='inicio'] {
+  transform: translate(-12px, -100%);
+}
+.dica-ind[data-lado='fim'] {
+  transform: translate(calc(-100% + 12px), -100%);
+}
+@media (max-width: 599px) {
+  .painel-ind {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+  }
+  .painel-ind-corpo {
+    padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+  .painel-ind-valor {
+    font-size: 28px;
+  }
+  .grafico-ind .grafico-area {
+    height: 200px;
+  }
+  .grafico-ind .grafico-plot {
+    inset: 24px 12px 0 60px;
+  }
+  .grafico-ind .grafico-ty {
+    left: -60px;
+    width: 52px;
+  }
+  .grafico-ind .grafico-x {
+    margin: var(--space-3) 12px 0 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .indicador:has(> dd > .indicador-abrir) {
+    transition: none;
+  }
+}

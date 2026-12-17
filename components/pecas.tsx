@@ -87,11 +87,14 @@ export type ItemIndicador = {
   descricao: string;
 };
 
-/** Faturamento, ticket, clientes e NPS: número, variação e minigráfico. Usado na loja e na Visão da rede. */
-export function ListaIndicadores({ itens }: { itens: ItemIndicador[] }) {
+/**
+ * Faturamento, ticket, clientes e NPS: número, variação e minigráfico. Usado na loja e na Visão da rede.
+ * `acao` põe um botão no card (na Visão da rede, o que abre o gráfico grande do indicador).
+ */
+export function ListaIndicadores({ itens, acao }: { itens: ItemIndicador[]; acao?: (indice: number) => ReactNode }) {
   return (
     <dl className="indicadores">
-      {itens.map((c) => (
+      {itens.map((c, i) => (
         <div key={c.rotulo} className="indicador">
           <dt>{c.rotulo}</dt>
           <dd>
@@ -108,6 +111,7 @@ export function ListaIndicadores({ itens }: { itens: ItemIndicador[] }) {
             {c.serie.length > 1 && (
               <Sparkline valores={c.serie} largura={120} faixaMinima={c.faixaMinima} descricao={c.descricao} />
             )}
+            {acao?.(i)}
           </dd>
         </div>
       ))}

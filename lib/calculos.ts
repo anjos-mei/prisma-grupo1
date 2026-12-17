@@ -219,9 +219,12 @@ export type IndicadoresRede = {
   lojasNoMes: number;
   valores: ValoresIndicadores;
   /** os dois meses só com as lojas presentes em ambos, para uma loja que fechou ou abriu não virar queda ou alta */
-  mesmasLojas: { atual: ValoresIndicadores; anterior: ValoresIndicadores } | null;
-  serie: ({ mes: string } & ValoresIndicadores)[];
+  mesmasLojas: ParDeMeses | null;
+  /** um item por mês: a soma de todas as lojas com dados, quantas eram e a comparação com o mês anterior nas mesmas lojas */
+  serie: ({ mes: string; lojas: number; mesmasLojas: ParDeMeses | null } & ValoresIndicadores)[];
 };
+
+export type ParDeMeses = { atual: ValoresIndicadores; anterior: ValoresIndicadores };
 
 /** Meses em que mais da metade das lojas tem indicadores: mesma regra do mês da rede nas notas. */
 export function mesesDosIndicadores(lojas: LojaResumo[]) {
@@ -257,7 +260,16 @@ export function resumirIndicadores(lojas: LojaResumo[], meses: string[]): Indica
     mesmasLojas: mesAnterior
       ? { atual: comuns(doMes, doAnterior), anterior: comuns(doAnterior, doMes) }
       : null,
-    serie: meses.map((m) => ({ mes: m, ...juntarIndicadores(noMes(m)) })),
+    serie: meses.map((m, k) => {
+      const linhas = noMes(m);
+      const antes = k > 0 ? noMes(meses[k - 1]) : null;
+      return {
+        mes: m,
+        lojas: linhas.length,
+        mesmasLojas: antes ? { atual: comuns(linhas, antes), anterior: comuns(antes, linhas) } : null,
+        ...juntarIndicadores(linhas),
+      };
+    }),
   };
 }
 
