@@ -71,6 +71,11 @@
   color-scheme: dark;
 }
 /* na troca de tema, nada muda de cor em velocidades diferentes (skill design-site, movimento, "quando não animar" 7) */
+/* o clique duplo rápido no interruptor cairia na página e marcaria uma palavra */
+.trocando-tema {
+  -webkit-user-select: none;
+  user-select: none;
+}
 .trocando-tema *,
 .trocando-tema *::before,
 .trocando-tema *::after {
