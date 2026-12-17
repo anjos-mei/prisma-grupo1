@@ -9,7 +9,7 @@ export default function Erro({ error, retry }: { error: unknown; retry: () => vo
 
   return (
     <div className="vazio" role="alert">
-      <h2>Não deu para carregar esta página</h2>
+      <h1>Não deu para carregar esta página</h1>
       <p className="apoio">
         O site não conseguiu ler os dados agora. Pode ser a conexão ou o banco fora do ar por um instante. O que você estava
         vendo não foi perdido.

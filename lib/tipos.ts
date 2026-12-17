@@ -58,6 +58,7 @@ export type Sessao = {
   franqueado: string | null;
   nome: string; // o que aparece no topo
   email: string | null;
+  semResposta?: boolean; // entrou, mas o banco não respondeu qual é o perfil
 };
 
 export type Dados = {

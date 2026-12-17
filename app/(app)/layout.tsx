@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { sair } from '@/app/login/acoes';
 import { AtualizaSozinho } from '@/components/atualiza';
 import { Configuracoes, type DadosConta } from '@/components/configuracoes';
+import { GuardaTema } from '@/components/guarda-tema';
 import { Icone, Marca } from '@/components/icone';
 import { Nav, type ItemNav } from '@/components/nav';
 import { lerEstadoBot } from '@/lib/bot';
@@ -14,6 +15,24 @@ import { obterSessao } from '@/lib/sessao';
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const sessao = await obterSessao();
   if (!sessao) redirect('/login');
+
+  // banco fora do ar por um instante: não é falta de acesso, e a página tenta de novo sozinha
+  if (sessao.semResposta) {
+    return (
+      <main className="login">
+        <div className="login-caixa">
+          <Marca sub="Rede Grão Dourado" />
+          <div className="login-texto" role="status">
+            <h1>O banco não respondeu agora</h1>
+            <p className="apoio">
+              Você continua com a sua conta aberta. O site tenta de novo sozinho a cada 10 segundos; se demorar, confira a conexão.
+            </p>
+          </div>
+        </div>
+        <AtualizaSozinho segundos={10} />
+      </main>
+    );
+  }
 
   // entrou no Supabase, mas ainda não tem linha na tabela perfis: o banco não libera nada
   if (!sessao.tipo) {
@@ -101,6 +120,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
 
       <Nav itens={itens} className="nav-cel" curto />
       <AtualizaSozinho />
+      <GuardaTema />
     </div>
   );
 }

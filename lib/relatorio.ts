@@ -139,9 +139,13 @@ export async function gerarRelatorio(d: DadosRelatorio, agora = new Date()) {
 
   // ---- loja ----
   y += 17;
+  estilo(12);
+  const larguraCodigo = doc.getTextWidth(d.codigo) + 3;
   estilo(22, true);
-  escrever(d.bairro, MARGEM, y);
-  const larguraNome = doc.getTextWidth(limpo(d.bairro));
+  const nome = quebrar(d.bairro, UTIL - larguraCodigo);
+  nome.forEach((linha, i) => escrever(linha, MARGEM, y + i * 8.5));
+  y += (nome.length - 1) * 8.5;
+  const larguraNome = doc.getTextWidth(nome.at(-1)!);
   estilo(12, false, APOIO);
   escrever(d.codigo, MARGEM + larguraNome + 3, y);
   y += 8.5;
@@ -201,7 +205,8 @@ export async function gerarRelatorio(d: DadosRelatorio, agora = new Date()) {
       doc.setFillColor(...(p.nota < g.padrao ? ABAIXO : TINTA));
       doc.circle(px(p.indice), py(p.nota), i === g.pontos.length - 1 ? 1.1 : 0.8, 'F');
       // no papel não há dica ao passar o mouse: o valor fica escrito, do lado em que não cruza a linha do padrão
-      const acima = p.nota >= g.padrao;
+      // nota quase na base fica com o valor em cima, para não cobrir o nome do mês
+      const acima = p.nota >= g.padrao || py(p.nota) + 5 > baixo;
       estilo(8.5, i === g.pontos.length - 1, TINTA);
       escrever(p.texto, px(p.indice), py(p.nota) + (acima ? -2.4 : 4.6), 'center');
     });

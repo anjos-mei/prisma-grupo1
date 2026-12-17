@@ -40,6 +40,8 @@ function dataDoMes(mes: string) {
   const [a, m] = mes.split('-').map(Number);
   return new Date(Date.UTC(a, (m || 1) - 1, 1));
 }
+/** 'AUD_2026-13_...' passa pelo bot; aqui, mês que não existe vira "sem mês". */
+export const mesValido = (m: string | null | undefined) => (m && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : null);
 /** 'novembro' */
 export const nomeMes = (mes: string) => mesLongo.format(dataDoMes(mes));
 /** 'novembro de 2026' */
@@ -70,8 +72,8 @@ const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
 export function relativo(d: Date, agora = new Date()) {
   const s = Math.round((d.getTime() - agora.getTime()) / 1000);
   if (Math.abs(s) < 60) return 'agora há pouco';
-  if (Math.abs(s) < 3600) return rtf.format(Math.round(s / 60), 'minute');
-  if (Math.abs(s) < 86400) return rtf.format(Math.round(s / 3600), 'hour');
+  if (Math.abs(s) < 3570) return rtf.format(Math.round(s / 60), 'minute');
+  if (Math.abs(s) < 84600) return rtf.format(Math.round(s / 3600), 'hour');
   return rtf.format(Math.round(s / 86400), 'day');
 }
 

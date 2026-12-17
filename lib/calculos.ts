@@ -1,6 +1,7 @@
 // Regras de negócio da Prisma: série de notas por loja, nota atual, padrão e alertas.
 // Tudo calculado a partir das tabelas; nenhum número fixo no código além do padrão (7,0).
 
+import { mesValido } from './formato';
 import type { Auditoria, ChaveCriterio, Dados, Indicador, Loja } from './tipos';
 
 /** Nota mínima da rede. Nos PDFs, abaixo de 7,0 o status vira "Plano de ação necessário". */
@@ -56,7 +57,8 @@ export type ResumoRede = {
   mesAtual: string | null;
   mesAnterior: string | null;
   media: number | null;
-  mediaAnterior: number | null;
+  /** a média dos dois meses só com as lojas auditadas em ambos: loja que faltou num deles não vira alta nem queda */
+  mesmasLojas: { atual: number; anterior: number; todas: boolean } | null;
   comNotaNoMes: number;
   abaixo: LojaResumo[];
   /** mês mais novo que ainda não tem lojas suficientes auditadas para entrar na média */
@@ -67,6 +69,15 @@ export type ResumoRede = {
 
 const numero = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
 
+const temNota = (a: Auditoria) => !Number.isNaN(numero(a.nota) ?? NaN);
+/** Do mês mais novo para o mais antigo. Dois PDFs da mesma loja e mês: primeiro o que tem nota, depois o que chegou por último. */
+const maisNovaPrimeiro = (a: Auditoria, b: Auditoria) =>
+  (b.mes ?? '').localeCompare(a.mes ?? '') ||
+  Number(temNota(b)) - Number(temNota(a)) ||
+  (b.criado_no_drive ?? '').localeCompare(a.criado_no_drive ?? '') ||
+  b.drive_file_id.localeCompare(a.drive_file_id);
+
+/** Recebe as auditorias já na ordem de `maisNovaPrimeiro`. */
 function montarSerie(indicadores: Indicador[], auditorias: Auditoria[]): PontoNota[] {
   const porMes = new Map<string, PontoNota>();
   for (const i of indicadores) {
@@ -77,7 +88,7 @@ function montarSerie(indicadores: Indicador[], auditorias: Auditoria[]): PontoNo
   // a auditoria em PDF (lida pelo bot) tem prioridade sobre a planilha no mesmo mês
   for (const a of auditorias) {
     const n = numero(a.nota);
-    if (!a.mes || n === null || Number.isNaN(n)) continue;
+    if (!a.mes || !mesValido(a.mes) || n === null || Number.isNaN(n) || porMes.get(a.mes)?.auditoria) continue;
     porMes.set(a.mes, { mes: a.mes, nota: n, fonte: 'auditoria', auditoria: a });
   }
   return [...porMes.values()].sort((x, y) => x.mes.localeCompare(y.mes));
@@ -92,7 +103,7 @@ export function resumirRede(dados: Dados): ResumoRede {
 
   const base = dados.lojas.map((loja) => {
     const indicadores = (indPorLoja.get(loja.id) ?? []).sort((a, b) => a.mes.localeCompare(b.mes));
-    const auditorias = (audPorLoja.get(loja.id) ?? []).sort((a, b) => (b.mes ?? '').localeCompare(a.mes ?? ''));
+    const auditorias = (audPorLoja.get(loja.id) ?? []).sort(maisNovaPrimeiro);
     const serie = montarSerie(indicadores, auditorias);
     return { loja, indicadores, auditorias, serie };
   });
@@ -108,7 +119,11 @@ export function resumirRede(dados: Dados): ResumoRede {
   const minimo = Math.floor(lojasComNota * COBERTURA_MINIMA) + 1;
   const mesAtual = meses.filter((m) => cobertura.get(m)! >= minimo).at(-1) ?? meses.at(-1) ?? null;
   const mesAnterior = mesAtual ? (meses.filter((m) => m < mesAtual).at(-1) ?? null) : null;
-  const mesEmAndamento = mesAtual ? (meses.filter((m) => m > mesAtual).at(-1) ?? null) : null;
+  // dois meses adiante ao mesmo tempo: vale o que tem mais auditorias (empate, o mais próximo), para um PDF
+  // com o mês errado no nome não esconder o mês que está mesmo chegando
+  const mesEmAndamento = mesAtual
+    ? (meses.filter((m) => m > mesAtual).sort((a, b) => cobertura.get(b)! - cobertura.get(a)! || a.localeCompare(b))[0] ?? null)
+    : null;
 
   const lojas: LojaResumo[] = base.map(({ loja, indicadores, auditorias, serie: serieCompleta }) => {
     // média, ranking e alertas olham só até o mês da rede; o histórico da loja continua completo
@@ -153,7 +168,6 @@ export function resumirRede(dados: Dados): ResumoRede {
     );
 
   const media = mediaNoMes(lojas, mesAtual);
-  const mediaAnterior = mediaNoMes(lojas, mesAnterior);
 
   const abaixo = lojas
     .filter((l) => l.situacao === 'abaixo')
@@ -164,7 +178,7 @@ export function resumirRede(dados: Dados): ResumoRede {
     mesAtual,
     mesAnterior,
     media,
-    mediaAnterior,
+    mesmasLojas: compararMeses(lojas, mesAtual, mesAnterior),
     comNotaNoMes: ranqueadas.length,
     abaixo,
     mesEmAndamento,
@@ -183,7 +197,7 @@ export function redeDoConsultor(rede: ResumoRede, consultor: string): ResumoRede
     ...rede,
     lojas,
     media: mediaNoMes(lojas, rede.mesAtual),
-    mediaAnterior: mediaNoMes(lojas, rede.mesAnterior),
+    mesmasLojas: compararMeses(lojas, rede.mesAtual, rede.mesAnterior),
     comNotaNoMes: lojas.filter((l) => l.posicao !== null).length,
     abaixo: rede.abaixo.filter(dele),
     novidades: rede.novidades.filter(dele),
@@ -225,17 +239,23 @@ export function resumirIndicadores(lojas: LojaResumo[], meses: string[]): Indica
   const noMes = (m: string) => lojas.flatMap((l) => l.indicadores.filter((i) => i.mes === m));
   const doMes = noMes(mes);
   const doAnterior = mesAnterior ? noMes(mesAnterior) : [];
-  const tem = (linhas: Indicador[], id: string) => linhas.some((i) => i.loja_id === id);
+  const preenchido = (i: Indicador, campo: keyof ValoresIndicadores) =>
+    campo === 'ticket_medio' ? numero(i.faturamento) !== null && Boolean(numero(i.clientes)) : numero(i[campo]) !== null;
+  // campo a campo: a loja que deixou só o faturamento em branco sai da variação do faturamento, não das outras
+  const comuns = (linhas: Indicador[], outras: Indicador[]): ValoresIndicadores => {
+    const valor = (campo: keyof ValoresIndicadores) =>
+      juntarIndicadores(
+        linhas.filter((i) => preenchido(i, campo) && outras.some((o) => o.loja_id === i.loja_id && preenchido(o, campo))),
+      )[campo];
+    return { faturamento: valor('faturamento'), ticket_medio: valor('ticket_medio'), clientes: valor('clientes'), nps: valor('nps') };
+  };
   return {
     mes,
     mesAnterior,
     lojasNoMes: doMes.length,
     valores: juntarIndicadores(doMes),
     mesmasLojas: mesAnterior
-      ? {
-          atual: juntarIndicadores(doMes.filter((i) => tem(doAnterior, i.loja_id))),
-          anterior: juntarIndicadores(doAnterior.filter((i) => tem(doMes, i.loja_id))),
-        }
+      ? { atual: comuns(doMes, doAnterior), anterior: comuns(doAnterior, doMes) }
       : null,
     serie: meses.map((m) => ({ mes: m, ...juntarIndicadores(noMes(m)) })),
   };
@@ -264,7 +284,8 @@ function juntarIndicadores(linhas: Indicador[]): ValoresIndicadores {
 /** Status da auditoria escrito pelo consultor; se não houver PDF, segue a regra do padrão. */
 export function statusDaNota(p: PontoNota | null): string | null {
   if (!p) return null;
-  if (p.auditoria?.status) return p.auditoria.status;
+  // se o texto do PDF contradiz a nota (só a nota foi editada, por exemplo), vale a nota
+  if (p.auditoria?.status && tipoSituacao(p.auditoria.status, null) === tipoSituacao(null, p.nota)) return p.auditoria.status;
   return p.nota < PADRAO ? 'Plano de ação necessário' : 'Conforme';
 }
 
@@ -274,21 +295,24 @@ export function emRisco(l: LojaResumo) {
   return l.situacao === 'no-padrao' && l.quedasSeguidas >= 2 && l.atual!.nota < PADRAO + MARGEM_RISCO;
 }
 
-/** Escala comum dos gráficos de nota: de 4 a 10, abrindo para baixo se aparecer nota menor. */
+/**
+ * Escala comum dos gráficos de nota: de 4 a 10. Com nota menor, abre para baixo de 2 em 2 (o passo das marcas),
+ * com folga para o ponto mais baixo não encostar no nome do mês.
+ */
 export function dominioNotas(notas: number[]): [number, number] {
-  const menor = notas.length ? Math.min(...notas) : 4;
-  return [Math.min(4, Math.floor(menor)), 10];
+  const menor = notas.length ? Math.min(...notas) : 10;
+  return [Math.max(0, Math.min(4, 2 * Math.floor((menor - 0.6) / 2))), 10];
 }
 
 export type TipoSituacao = 'ok' | 'abaixo' | 'sem';
-/** Classifica o status escrito no PDF ("Conforme", "Plano de ação necessário"...) ou, sem ele, a nota. */
+/** Classifica pela nota, a mesma regra da Visão da rede; sem nota, pelo status escrito no PDF ("Conforme", "Plano de ação"...). */
 export function tipoSituacao(status: string | null, nota: number | null): TipoSituacao {
+  if (nota !== null && !Number.isNaN(nota)) return nota < PADRAO ? 'abaixo' : 'ok';
   if (status) {
     if (/plano|n[aã]o\s+conforme|abaixo|reprov/i.test(status)) return 'abaixo';
     if (/conforme|aprov/i.test(status)) return 'ok';
   }
-  if (nota === null || Number.isNaN(nota)) return 'sem';
-  return nota < PADRAO ? 'abaixo' : 'ok';
+  return 'sem';
 }
 
 /** Uma frase curta sobre a tendência da loja ("caiu 4 meses seguidos"). */
@@ -324,7 +348,17 @@ function agrupar<T>(itens: T[], chave: (t: T) => string) {
 }
 
 function mediaNoMes(lojas: LojaResumo[], mes: string | null) {
-  return mes ? mediaDe(lojas.flatMap((l) => l.serie.filter((p) => p.mes === mes).map((p) => p.nota))) : null;
+  const notas = lojas.flatMap((l) => l.serie.filter((p) => p.mes === mes).map((p) => p.nota));
+  // a soma volta para uma casa antes de dividir: o resto da conta em binário derrubava 7,65 para 7,6
+  return notas.length ? arredondar(notas.reduce((s, x) => s + x, 0)) / notas.length : null;
+}
+
+function compararMeses(lojas: LojaResumo[], mes: string | null, anterior: string | null): ResumoRede['mesmasLojas'] {
+  const tem = (l: LojaResumo, m: string | null) => l.serie.some((p) => p.mes === m);
+  const noMes = lojas.filter((l) => tem(l, mes));
+  const nosDois = noMes.filter((l) => tem(l, anterior));
+  const [a, b] = [mediaNoMes(nosDois, mes), mediaNoMes(nosDois, anterior)];
+  return a === null || b === null ? null : { atual: a, anterior: b, todas: nosDois.length === noMes.length };
 }
 
 function mediaDe(v: number[]) {

@@ -22,7 +22,7 @@ export const obterSessao = cache(async (): Promise<Sessao | null> => {
   const user = data.user;
   if (!user) return null;
 
-  const { data: perfil } = await supabase
+  const { data: perfil, error } = await supabase
     .from('perfis')
     .select('tipo, franqueado, email')
     .eq('id', user.id)
@@ -32,5 +32,5 @@ export const obterSessao = cache(async (): Promise<Sessao | null> => {
   const franqueado = (perfil?.franqueado as string | null) ?? null;
   const email = (perfil?.email as string | null) ?? user.email ?? null;
   const nome = tipo === 'franqueado' && franqueado ? franqueado : tipo === 'prisma' ? 'Equipe Prisma' : (email ?? 'Usuário');
-  return { modo: 'supabase', tipo, franqueado, nome, email };
+  return { modo: 'supabase', tipo, franqueado, nome, email, semResposta: Boolean(error) };
 });

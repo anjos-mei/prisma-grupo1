@@ -31,7 +31,7 @@ export function estadoDosDados(sessao: Sessao, dados: Dados, bot: EstadoBot | nu
       texto: `A leitura de ${diaEHora(new Date(bot.ultimaRodada.quando), agora)} falhou.`,
       detalhe: bot.ultimaLeitura
         ? `A última que deu certo foi ${diaEHora(new Date(bot.ultimaLeitura), agora)}.`
-        : 'Nenhuma leitura deu certo ainda.',
+        : 'Nenhuma das últimas leituras deu certo.',
       atencao: true,
     };
   }
@@ -47,14 +47,15 @@ export function estadoDosDados(sessao: Sessao, dados: Dados, bot: EstadoBot | nu
     };
   }
 
-  // o GitHub não respondeu: fica com o que o banco sabe
+  // o GitHub não respondeu: fica com o que o banco sabe, sem afirmar que o bot está em dia
+  const semConfirmar = 'Não deu para conferir agora a última leitura do Drive.';
   if (!dados.ultimaSincronizacao) {
-    return { icone: 'relogio', titulo: 'Bot do Drive', texto: 'Nenhum arquivo gravado no banco ainda.', detalhe: ritmo };
+    return { icone: 'relogio', titulo: 'Bot do Drive', texto: semConfirmar, detalhe: ritmo };
   }
   return {
     icone: 'sync',
     titulo: 'Bot do Drive',
     texto: `Último arquivo novo gravado ${relativo(new Date(dados.ultimaSincronizacao), agora)}.`,
-    detalhe: ritmo,
+    detalhe: semConfirmar,
   };
 }

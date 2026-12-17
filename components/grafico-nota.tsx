@@ -62,9 +62,9 @@ export function GraficoNota({
   // nos outros casos, do lado de onde a linha NÃO vem
   const notaFinal = ultimo >= 0 ? pontos[ultimo].nota : padrao;
   const pertoDoPadrao = Math.abs(notaFinal - padrao) < (max - min) * 0.2;
-  const rotuloEmbaixo = pertoDoPadrao
-    ? notaFinal < padrao
-    : ultimo > 0 && pontos[ultimo - 1].nota > notaFinal;
+  const rotuloEmbaixo =
+    y(notaFinal) < 88 && // encostado na base, o rótulo cairia em cima do nome do mês
+    (pertoDoPadrao ? notaFinal < padrao : ultimo > 0 && pontos[ultimo - 1].nota > notaFinal);
 
   return (
     <>

@@ -59,7 +59,8 @@ export async function entrarDemo(form: FormData) {
 export async function sair() {
   if (supabaseLigado) {
     const supabase = await clienteServidor();
-    await supabase.auth.signOut();
+    // só neste aparelho: o padrão é encerrar a conta em todos, e uma conta pode estar aberta em mais de um
+    await supabase.auth.signOut({ scope: 'local' });
   } else {
     (await cookies()).delete(COOKIE_DEMO);
   }

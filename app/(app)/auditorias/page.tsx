@@ -7,6 +7,7 @@ import { carregarDados } from '@/lib/dados';
 import {
   dataCurta,
   dataHora,
+  mesValido,
   nomeMes,
   nomeMesAno,
   nomeSemArquivo,
@@ -27,6 +28,7 @@ const NOVO_ATE_HORAS = 24;
 const diaNoDrive = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
 // o Drive do grupo passa de 170 arquivos: a lista vem em páginas, a mais nova primeiro
 const POR_PAGINA = 50;
+const APOIO: Record<string, string> = { planilha: 'Planilha de apoio', arquivo: 'Arquivo de apoio' };
 const comMaiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type Linha = {
@@ -63,7 +65,7 @@ export default async function PaginaAuditorias({
   const auditoriaPorArquivo = new Map(dados.auditorias.map((a) => [a.drive_file_id, a]));
   const agora = Date.now();
   // o ano só entra no nome quando há auditorias de mais de um ano
-  const anos = new Set([...dados.arquivos, ...dados.auditorias].flatMap((x) => (x.mes ? [x.mes.slice(0, 4)] : [])));
+  const anos = new Set([...dados.arquivos, ...dados.auditorias].flatMap((x) => mesValido(x.mes)?.slice(0, 4) ?? []));
   const mesNoTitulo = anos.size > 1 ? nomeMesAno : nomeMes;
 
   // um arquivo por linha; a nota e a situação vêm da auditoria que o bot leu dentro do PDF
@@ -72,7 +74,7 @@ export default async function PaginaAuditorias({
     const a = auditoriaPorArquivo.get(p.id) ?? null;
     const lojaId = p.lojaId ?? a?.loja_id ?? null;
     const loja = lojaId ? (lojaPorId.get(lojaId) ?? null) : null;
-    const mes = p.mes ?? a?.mes ?? null;
+    const mes = mesValido(p.mes ?? a?.mes);
     // o bot só preenche loja e mês quando o nome segue o padrão AUD_2026-11_GD-001_Bairro.pdf
     const titulo =
       a || (lojaId && mes)
@@ -81,12 +83,13 @@ export default async function PaginaAuditorias({
     const planilha = /sheet|excel|csv/i.test(p.mime ?? '') || /\.(xlsx?|csv)$/i.test(p.nome);
     const nota = a?.nota === null || a?.nota === undefined ? null : Number(a.nota);
     const idade = p.criado ? agora - new Date(p.criado).getTime() : Infinity;
+    const tipo = a ? 'auditoria' : planilha ? 'planilha' : 'arquivo';
     linhas.push({
       chave: p.id,
       titulo,
       nome: p.nome,
       link: p.link ?? a?.link ?? null,
-      tipo: a ? 'auditoria' : planilha ? 'planilha' : 'arquivo',
+      tipo,
       loja,
       lojaId,
       mes,
@@ -95,7 +98,7 @@ export default async function PaginaAuditorias({
       criado: p.criado,
       novo: idade >= 0 && idade < NOVO_ATE_HORAS * 3600 * 1000,
       busca: semAcento(
-        [titulo, p.nome, lojaId, lojaId?.replace('-', ''), loja?.bairro, loja?.franqueado, loja?.consultor, mes ? nomeMesAno(mes) : '', a?.status]
+        [titulo, p.nome, lojaId, lojaId?.replace('-', ''), loja?.bairro, loja?.franqueado, loja?.consultor, mes ? nomeMesAno(mes) : '', a?.status ?? (a ? 'Sem nota' : APOIO[tipo])]
           .filter(Boolean)
           .join(' '),
       ),
@@ -159,7 +162,7 @@ export default async function PaginaAuditorias({
     : plural(linhas.length, 'arquivo', 'arquivos', 'Nenhum arquivo');
 
   const situacao = (l: Linha) => {
-    if (l.tipo !== 'auditoria') return <span className="apoio">{l.tipo === 'planilha' ? 'Planilha de apoio' : 'Arquivo de apoio'}</span>;
+    if (l.tipo !== 'auditoria') return <span className="apoio">{APOIO[l.tipo]}</span>;
     const tipo = tipoSituacao(l.status, l.nota);
     return <Situacao tipo={tipo} texto={rotuloSituacao(tipo, l.status)} />;
   };
@@ -191,7 +194,9 @@ export default async function PaginaAuditorias({
         <h1>Central de auditorias</h1>
         <p className="apoio">
           {linhas.length
-            ? `${plural(linhas.length, 'arquivo lido', 'arquivos lidos')} do Drive do grupo, ${nAuditorias === linhas.length ? 'todos' : nAuditorias} ${nAuditorias === 1 ? 'auditoria' : 'auditorias'} em PDF. O bot confere a pasta a cada 10 minutos.`
+            ? nAuditorias === linhas.length
+              ? `${plural(nAuditorias, 'auditoria em PDF lida', 'auditorias em PDF lidas')} do Drive do grupo. O bot confere a pasta a cada 10 minutos.`
+              : `${plural(linhas.length, 'arquivo lido', 'arquivos lidos')} do Drive do grupo, ${plural(nAuditorias, 'auditoria', 'auditorias', 'nenhuma auditoria')} em PDF. O bot confere a pasta a cada 10 minutos.`
             : 'Todos os arquivos que o bot lê na pasta do Drive do grupo, a cada 10 minutos.'}
         </p>
       </header>
@@ -281,16 +286,14 @@ export default async function PaginaAuditorias({
                   const dentro = (
                     <>
                       <span className="lista-nome">
-                        {l.loja ? <NomeLoja id={l.loja.id} bairro={l.loja.bairro} /> : l.titulo}
+                        {l.loja && l.tipo === 'auditoria' ? <NomeLoja id={l.loja.id} bairro={l.loja.bairro} /> : l.titulo}
                         {l.novo && <span className="selo-novo">Novo</span>}
                       </span>
                       <span className="lista-nota">{l.nota === null ? '' : fmtNota.format(l.nota)}</span>
                       <span className="lista-sub">
                         {l.tipo === 'auditoria'
                           ? `Auditoria de ${l.mes ? nomeMesAno(l.mes) : 'mês não informado'}`
-                          : l.tipo === 'planilha'
-                            ? 'Planilha de apoio'
-                            : 'Arquivo de apoio'}
+                          : APOIO[l.tipo]}
                       </span>
                       <span className="lista-st">{l.tipo === 'auditoria' ? situacao(l) : ''}</span>
                     </>

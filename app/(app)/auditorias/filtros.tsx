@@ -2,7 +2,7 @@
 
 // Busca e filtros da Central. Tudo fica no endereço da página: dá para copiar o link já filtrado.
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from 'react';
 
 export type Opcao = { valor: string; rotulo: string };
 export type FiltrosAtuais = { q: string; loja: string; mes: string; bairro: string };
@@ -28,38 +28,60 @@ export function Filtros({
   const router = useRouter();
   const [pendente, iniciar] = useTransition();
   const [busca, setBusca] = useState(atuais.q);
+  // a escolha vale na hora, antes de o servidor responder: o campo não volta para o valor antigo
+  // e um segundo filtro, escolhido em seguida, se soma ao primeiro
+  const [escolhidos, marcar] = useOptimistic(atuais);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const algumFiltro = Boolean(atuais.q || atuais.loja || atuais.mes || atuais.bairro);
 
-  useEffect(() => () => void (relogio.current && clearTimeout(relogio.current)), []);
+  // o endereço mudou por fora deste formulário (voltar do navegador, menu, "Limpar filtros" da lista vazia):
+  // o texto da busca acompanha. O que saiu daqui já está no campo, e a pessoa pode ter digitado mais desde então.
+  const [enviada, setEnviada] = useState(atuais.q);
+  const [qAnterior, setQAnterior] = useState(atuais.q);
+  if (atuais.q !== qAnterior) {
+    setQAnterior(atuais.q);
+    if (atuais.q !== enviada && !pendente) {
+      setEnviada(atuais.q);
+      setBusca(atuais.q);
+    }
+  }
+
+  const pararRelogio = () => {
+    if (relogio.current) clearTimeout(relogio.current);
+  };
+  useEffect(() => pararRelogio, []);
 
   function ir(mudanca: Partial<FiltrosAtuais>) {
-    const proximo = { ...atuais, q: busca.trim(), ...mudanca };
+    pararRelogio(); // o texto da busca já vai junto
+    const proximo = { ...escolhidos, q: busca.trim(), ...mudanca };
     const p = new URLSearchParams();
     (Object.keys(proximo) as (keyof FiltrosAtuais)[]).forEach((k) => {
       if (proximo[k]) p.set(k, proximo[k]);
     });
     const qs = p.toString();
-    iniciar(() => router.replace(qs ? `/auditorias?${qs}` : '/auditorias', { scroll: false }));
+    setEnviada(proximo.q);
+    iniciar(() => {
+      marcar(proximo);
+      router.replace(qs ? `/auditorias?${qs}` : '/auditorias', { scroll: false });
+    });
   }
 
   function aoDigitar(valor: string) {
     setBusca(valor);
-    if (relogio.current) clearTimeout(relogio.current);
+    pararRelogio();
     relogio.current = setTimeout(() => ir({ q: valor.trim() }), 250);
   }
 
   function limpar() {
-    if (relogio.current) clearTimeout(relogio.current);
     setBusca('');
-    iniciar(() => router.replace('/auditorias', { scroll: false }));
+    ir({ q: '', loja: '', mes: '', bairro: '' });
   }
 
   const seletor = (id: keyof FiltrosAtuais, rotulo: string, todas: string, opcoes: Opcao[], minimo = 2) =>
     opcoes.length >= minimo && (
       <div className="campo">
         <label htmlFor={`f-${id}`}>{rotulo}</label>
-        <select id={`f-${id}`} name={id} value={atuais[id]} onChange={(e) => ir({ [id]: e.target.value })}>
+        <select id={`f-${id}`} name={id} value={escolhidos[id]} onChange={(e) => ir({ [id]: e.target.value })}>
           <option value="">{todas}</option>
           {opcoes.map((o) => (
             <option key={o.valor} value={o.valor}>
@@ -78,7 +100,6 @@ export function Filtros({
         action="/auditorias"
         onSubmit={(e) => {
           e.preventDefault();
-          if (relogio.current) clearTimeout(relogio.current);
           ir({});
         }}
       >
@@ -109,8 +130,15 @@ export function Filtros({
         )}
       </div>
 
-      {/* enquanto busca, mantém a lista anterior mais apagada: nada de piscar */}
-      <div style={{ opacity: pendente ? 0.55 : 1, transition: 'opacity var(--dur-fast) var(--ease-out)' }} aria-busy={pendente}>
+      {/* enquanto busca, mantém a lista anterior mais apagada: nada de piscar. Sem clique, porque "Próxima página" ainda é a do filtro antigo */}
+      <div
+        style={{
+          opacity: pendente ? 0.55 : 1,
+          pointerEvents: pendente ? 'none' : undefined,
+          transition: 'opacity var(--dur-fast) var(--ease-out)',
+        }}
+        aria-busy={pendente}
+      >
         {children}
       </div>
     </>

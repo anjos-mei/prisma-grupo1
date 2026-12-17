@@ -18,7 +18,18 @@ export const lerTema = (v: string | undefined): Tema | undefined => (v === 'clar
 /** Cor da barra do navegador no celular: o fundo de cada tema (--bg). */
 export const COR_DA_BARRA: Record<Tema, string> = { claro: '#f7f9fc', escuro: '#0e1218' };
 
-/** Só aceita voltar para uma página do próprio site depois do login. */
+/**
+ * Só aceita voltar para uma página do próprio site depois do login. Quem lê o endereço é o mesmo leitor do navegador,
+ * que ignora tabulação e troca "\\" por "/": conferir só o começo do texto deixaria passar "/<tab>/outro-site.com".
+ */
 export function destinoSeguro(v: string | null | undefined) {
-  return v && v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\') ? v : '/';
+  if (!v?.startsWith('/')) return '/';
+  try {
+    const base = 'http://portal.invalid';
+    const u = new URL(v, base);
+    const destino = u.pathname + u.search + u.hash;
+    return u.origin === base && !destino.startsWith('//') ? destino : '/';
+  } catch {
+    return '/';
+  }
 }

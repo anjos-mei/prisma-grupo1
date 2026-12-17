@@ -32,7 +32,9 @@ export async function proxy(request: NextRequest) {
   const logado = Boolean(data?.claims);
 
   if (!logado && !naLogin) return irParaLogin(request);
-  if (logado && naLogin) return NextResponse.redirect(new URL('/', request.url));
+  // Quem já entrou e abre /login é mandado de volta pela própria página, que pergunta ao banco se a sessão ainda vale.
+  // Aqui não: o token continua com assinatura boa por até 1 hora depois de a sessão acabar (saiu em outro aparelho,
+  // por exemplo), e o "está logado" daqui com o "não está" da página viravam um vai e volta sem fim.
   return resposta;
 }
 

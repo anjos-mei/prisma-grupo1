@@ -37,8 +37,9 @@ export function animarGenio({ painel, alvo, abrir }: Opcoes): Genio {
   const xAlvo = A.left + A.width / 2 - P.left;
   const meioGargalo = Math.min(A.width, 32) / 2;
 
-  const n = Math.max(20, Math.min(48, Math.round(H / 9)));
-  const alturaFaixa = H / n;
+  // faixas de altura inteira: em altura quebrada cada cópia do texto cai num pixel diferente e a letra sai cortada
+  const alturaFaixa = Math.ceil(H / Math.max(20, Math.min(48, Math.round(H / 9))));
+  const n = Math.ceil(H / alturaFaixa);
 
   const camada = document.createElement('div');
   camada.className = 'genio';
@@ -46,6 +47,7 @@ export function animarGenio({ painel, alvo, abrir }: Opcoes): Genio {
 
   const modelo = painel.cloneNode(true) as HTMLElement;
   modelo.removeAttribute('id');
+  modelo.removeAttribute('data-genio'); // a cópia é o que se vê
   modelo.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
   modelo.setAttribute('inert', '');
   Object.assign(modelo.style, {
@@ -56,7 +58,6 @@ export function animarGenio({ painel, alvo, abrir }: Opcoes): Genio {
     width: `${W}px`,
     height: `${H}px`,
     margin: '0',
-    visibility: 'visible',
     maxHeight: 'none',
   });
   // a cópia não precisa rolar: mostra o mesmo trecho que o painel mostra

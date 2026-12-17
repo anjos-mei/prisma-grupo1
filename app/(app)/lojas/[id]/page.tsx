@@ -99,26 +99,32 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
   // eixo do gráfico: todos os meses da rede, para a loja sem auditoria num mês mostrar o buraco
   const mesesRede = [...new Set(rede.lojas.flatMap((l) => l.serie.map((p) => p.mes)))].sort();
   const eixo = mesesRede.length ? mesesSeguidos(mesesRede[0], mesesRede.at(-1)!) : [];
-  const mesesSemNota = eixo.filter((m) => !loja.serie.some((p) => p.mes === m));
+  // (o mês em andamento não conta: a auditoria dele ainda pode chegar)
+  const mesesSemNota = eixo.filter((m) => m <= (rede.mesAtual ?? m) && !loja.serie.some((p) => p.mes === m));
 
   // ---- frase da métrica ----
   const frases: string[] = [];
-  if (atual && loja.desatualizada && rede.mesAtual) {
+  // com a nota do mês em andamento na mesma frase, a tendência diz de que mês fala: senão "nota 7,4" e
+  // "abaixo do padrão" apareceriam lado a lado, como se fossem da mesma auditoria
+  const novidade = rede.mesEmAndamento ? loja.novidade : null;
+  if (atual && loja.desatualizada && novidade) {
+    frases.push(`Antes dela, a última auditoria desta loja foi a de ${nomeMes(atual.mes)}.`);
+  } else if (atual && loja.desatualizada && rede.mesAtual) {
     frases.push(
       `A rede já tem notas de ${nomeMes(rede.mesAtual)}, mas esta loja só tem auditoria até ${nomeMes(atual.mes)}${/reforma/i.test(loja.status ?? '') ? ', porque está em reforma' : ''}.`,
     );
   } else if (atual) {
     const t = loja.anterior ? tendencia(loja, nomeMes(loja.anterior.mes)) : null;
-    if (t) frases.push(`${comMaiuscula(t)}.`);
+    if (t) frases.push(novidade ? `Em ${nomeMes(atual.mes)}: ${t}.` : `${comMaiuscula(t)}.`);
     if (loja.situacao === 'abaixo' && loja.mesesAbaixo >= 2 && !t?.startsWith('abaixo')) {
-      frases.push(`Está abaixo do padrão há ${loja.mesesAbaixo} meses.`);
+      frases.push(`${novidade ? 'Estava' : 'Está'} abaixo do padrão há ${loja.mesesAbaixo} meses.`);
     }
   }
 
   // auditoria de um mês que ainda está começando: aparece aqui, mas ainda não muda o ranking
-  if (loja.novidade && rede.mesEmAndamento) {
+  if (novidade) {
     frases.unshift(
-      `Nova auditoria de ${nomeMes(rede.mesEmAndamento)} já chegou: nota ${fmtNota.format(loja.novidade.nota)}. Ela entra na média e no ranking da rede quando mais da metade das lojas for auditada no mês.`,
+      `Nova auditoria de ${nomeMes(novidade.mes)} já chegou: nota ${fmtNota.format(novidade.nota)}. Ela entra na média e no ranking da rede quando mais da metade das lojas for auditada no mês.`,
     );
   }
 
@@ -149,7 +155,12 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
   };
   const difNps =
     typeof ultimoInd?.nps === 'number' && typeof anteriorInd?.nps === 'number' ? ultimoInd.nps - anteriorInd.nps : null;
-  const emPct = (v: number | null) => (v === null ? null : { sinal: v, texto: v === 0 ? 'igual' : pct.format(v) });
+  // abaixo de 0,05% a conta arredonda para zero: "estável", como na Visão da rede, e não uma seta com "0%"
+  const emPct = (v: number | null) => {
+    if (v === null) return null;
+    const dif = Math.round(v * 1000) / 1000;
+    return { sinal: dif, texto: v === 0 ? 'igual' : dif === 0 ? 'estável' : pct.format(dif) };
+  };
   const cartoes: ItemIndicador[] = ultimoInd
     ? [
         {
@@ -213,7 +224,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
           valor: atual ? fmtNota.format(atual.nota) : null,
           tipo: tipoSituacao(status, atual?.nota ?? null),
           status: status ?? '',
-          texto: atual ? frases.join(' ') : 'Esta loja ainda não tem auditoria lançada.',
+          texto: frases.length || atual ? frases.join(' ') : 'Esta loja ainda não tem auditoria lançada.',
         },
         grafico: {
           pontos: loja.serie
@@ -327,7 +338,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
             </p>
           )}
           <p className="metrica-sub" style={{ marginTop: 8 }}>
-            {atual
+            {atual || frases.length
               ? [...frases, fraseRanking].filter(Boolean).join(' ')
               : 'Esta loja ainda não tem auditoria lançada. Quando o bot ler o primeiro PDF dela no Drive, a nota aparece aqui.'}
           </p>
@@ -511,7 +522,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
                             ))
                           ) : (
                             <td colSpan={CRITERIOS.length} className="sem-pdf">
-                              sem PDF neste mês: só a nota final
+                              {h.auditoria ? 'critérios não lidos no PDF' : 'sem PDF neste mês: só a nota final'}
                             </td>
                           ))}
                         <td>
@@ -519,9 +530,17 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
                         </td>
                         <td>
                           {h.auditoria?.link ? (
-                            <a href={h.auditoria.link} target="_blank" rel="noopener noreferrer" className="arquivo">
+                            <a
+                              href={h.auditoria.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="arquivo"
+                              data-abrir=""
+                              title={h.auditoria.nome_arquivo}
+                              aria-label={`Abrir o PDF da auditoria de ${nomeMesAno(h.mes)}`}
+                            >
                               <Icone nome="arquivo" />
-                              <span className="nome">{h.auditoria.nome_arquivo}</span>
+                              <span className="nome">Abrir o PDF</span>
                             </a>
                           ) : (
                             <span className="sem-pdf">Planilha de indicadores</span>

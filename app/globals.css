@@ -85,6 +85,12 @@
 html {
   -webkit-text-size-adjust: 100%;
 }
+/* o foco do teclado não fica escondido atrás da barra de baixo */
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-bottom: 72px;
+  }
+}
 body {
   margin: 0;
   font: 400 14px/1.5 var(--font-text);
@@ -195,6 +201,7 @@ button {
   color: var(--text-2);
 }
 .st {
+  vertical-align: middle;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -211,6 +218,7 @@ button {
   color: var(--warn);
 }
 .delta {
+  vertical-align: middle;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -250,7 +258,7 @@ button {
   justify-content: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius);
   font-weight: 500;
@@ -335,6 +343,7 @@ button {
   max-width: 60ch;
   padding: var(--space-8) 0;
 }
+.vazio h1,
 .vazio h2 {
   font-size: 16px;
   font-weight: 600;
@@ -487,9 +496,16 @@ button {
 .config:focus {
   outline: none;
 }
-/* enquanto o gênio anima, quem aparece são as faixas; o painel de verdade espera invisível */
-.config[data-genio='oculto'] {
+/* enquanto o gênio anima, quem aparece são as faixas. O painel de verdade fica transparente, e não escondido:
+   o clique dado antes de a animação acabar é dele, e não do link que está embaixo */
+.config[data-genio] {
+  opacity: 0;
+}
+.config[data-genio='fechando'] > * {
   visibility: hidden;
+}
+.config :focus-visible {
+  outline-offset: -2px; /* dentro do item: a lista que rola cortava o contorno */
 }
 .config-conta {
   display: grid;
@@ -662,7 +678,15 @@ button {
 .topo-filtro ~ * {
   transition: opacity var(--dur-fast) var(--ease-out);
 }
+/* sem clique enquanto carrega: os links ainda são os do filtro antigo e desfariam a escolha nova */
 .topo-filtro:has([data-pendente]) ~ * {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.icone-ordem {
+  display: inline-flex;
+}
+table:has([data-ordenando]) tbody {
   opacity: 0.55;
 }
 .voltar {
@@ -720,6 +744,7 @@ button {
   min-width: 0;
 }
 .rot {
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-2);
 }
@@ -754,7 +779,7 @@ button {
   font-size: 12px;
   font-weight: 500;
 }
-.espectro-rotulos span {
+.espectro-rotulos > span {
   position: absolute;
   top: 0;
   display: inline-flex;
@@ -768,6 +793,14 @@ button {
 }
 .espectro-rotulos .esq .ic-p {
   color: var(--danger);
+}
+.espectro-rotulos small {
+  font-size: inherit;
+}
+@media (max-width: 599px) {
+  .espectro-rotulos small[data-aperta] {
+    display: none;
+  }
 }
 .espectro-rotulos .dir {
   left: var(--corte);
@@ -925,6 +958,7 @@ button {
   font-weight: 500;
 }
 .tudo-certo {
+  margin-top: var(--space-2);
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
@@ -1059,6 +1093,10 @@ tr.grupo:hover td {
 .arquivo .ic {
   color: var(--text-2);
 }
+.arquivo[data-abrir] {
+  font-family: var(--font-text);
+  font-size: 14px;
+}
 .arquivo .nome {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1175,8 +1213,11 @@ tr.grupo:hover td {
   margin-top: -8px;
   margin-left: 4px;
   font-size: 12px;
+  line-height: 1.2;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  background: var(--bg); /* a linha da grade não risca o número */
+  box-shadow: 0 0 0 2px var(--bg);
 }
 .grafico-x {
   position: relative;
@@ -1213,6 +1254,13 @@ tr.grupo:hover td {
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: var(--space-12);
   align-items: start;
+}
+/* com o menu lateral aberto, duas colunas deixavam as barras dos critérios com 50 a 120 px */
+@media (max-width: 1279px) {
+  .dois {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
 }
 .criterios li {
   display: grid;
@@ -1266,6 +1314,7 @@ tr.grupo:hover td {
 .observacoes li {
   padding-left: var(--space-4);
   position: relative;
+  overflow-wrap: anywhere;
 }
 .observacoes li::before {
   content: '';
@@ -1305,7 +1354,7 @@ tr.grupo:hover td {
 }
 /* celular bem estreito: "R$ 5.202.911" não cabe em meia tela com 24px, e o rótulo do espectro passava 6px */
 @media (max-width: 359px) {
-  .espectro-rotulos span {
+  .espectro-rotulos > span {
     gap: 2px;
   }
   .espectro-rotulos .dir {
@@ -1360,6 +1409,10 @@ details.dados .tabela {
   border: 1px solid var(--border-forte);
   border-radius: var(--radius);
   background: var(--bg);
+}
+.campo input::placeholder {
+  color: var(--text-3);
+  opacity: 1;
 }
 .campo input:hover,
 .campo select:hover {
@@ -1787,19 +1840,34 @@ details.dados .tabela {
   }
 }
 
+/* alto contraste do Windows: estas peças são desenhadas só com fundo, e sumiriam */
+@media (forced-colors: active) {
+  .espectro-ponto,
+  .grafico-ponto,
+  .crit-trilho,
+  .crit-barra,
+  .interruptor-trilho,
+  .interruptor-bolinha {
+    forced-color-adjust: none;
+  }
+}
+
 @media print {
   /* impresso sempre no tema claro */
   :root,
   :root[data-tema] {
     color-scheme: light !important;
   }
+  .pular,
   .lateral,
   .nav-cel,
   .barra-cel,
   .bot-cel,
   .filtros,
   .voltar,
-  .loja-acao {
+  .loja-acao,
+  .config,
+  .genio {
     display: none !important;
   }
   .casca {
@@ -1810,6 +1878,8 @@ details.dados .tabela {
   }
   body {
     background: #fff;
+    -webkit-print-color-adjust: exact; /* sem isto o navegador tira os pontos e as barras dos gráficos */
+    print-color-adjust: exact;
   }
   tr,
   figure {

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Espectro } from '@/components/espectro';
 import { FiltroConsultor } from '@/components/filtro-consultor';
 import { Icone } from '@/components/icone';
+import { IconeOrdem } from '@/components/icone-ordem';
 import {
   Delta,
   ListaIndicadores,
@@ -161,12 +162,14 @@ export default async function PaginaRede({
 
   // ---- frase da métrica ----
   let comparacao = '';
-  if (rede.media !== null && rede.mediaAnterior !== null && mesAnt) {
-    const dif = umaCasa(umaCasa(rede.media) - umaCasa(rede.mediaAnterior));
+  if (rede.mesmasLojas && mesAnt) {
+    const { atual, anterior, todas } = rede.mesmasLojas;
+    const dif = umaCasa(umaCasa(atual) - umaCasa(anterior));
+    const quais = todas ? '' : ', nas lojas auditadas nos dois meses';
     comparacao =
       dif === 0
-        ? `Igual a ${nomeMes(mesAnt)}.`
-        : `${dif > 0 ? 'Subiu' : 'Caiu'} ${fmtNota.format(Math.abs(dif))} desde ${nomeMes(mesAnt)}.`;
+        ? `Igual a ${nomeMes(mesAnt)}${quais}.`
+        : `${dif > 0 ? 'Subiu' : 'Caiu'} ${fmtNota.format(Math.abs(dif))} desde ${nomeMes(mesAnt)}${quais}.`;
   }
   let cobertura = `${rede.comNotaNoMes} de ${plural(total, 'loja auditada', 'lojas auditadas')}`;
   if (semNota.length === 1) {
@@ -241,7 +244,7 @@ export default async function PaginaRede({
     >
       <Link href={hrefOrdem(c)} scroll={false} className="th-ordem" title={`Ordenar por ${rotulo.toLowerCase()}`}>
         {rotulo}
-        <Icone nome={c === coluna ? (direcao === 'asc' ? 'sobe' : 'desce') : 'ordenar'} className="ic-p" />
+        <IconeOrdem nome={c === coluna ? (direcao === 'asc' ? 'sobe' : 'desce') : 'ordenar'} />
       </Link>
     </th>
   );
@@ -251,7 +254,7 @@ export default async function PaginaRede({
     if (ehPrisma) partes.push(l.franqueado);
     const pior = piorCriterio(l.atual?.auditoria ?? null);
     if (pior && pior.nota < PADRAO) partes.push(`pior critério: ${pior.rotulo.toLowerCase()} ${fmtNota.format(pior.nota)}`);
-    const t = mesAnt ? tendencia(l, mesCurto(mesAnt)) : null;
+    const t = l.anterior ? tendencia(l, mesCurto(l.anterior.mes)) : null;
     if (t) partes.push(t);
     return partes.join('; ');
   };
@@ -321,8 +324,10 @@ export default async function PaginaRede({
               {plural(rede.novidades.length, 'auditoria chegou', 'auditorias chegaram')}
             </h2>
             <p className="apoio">
-              {rede.novidades.length} de {plural(total, 'loja', 'lojas')} já auditadas em {nomeMes(rede.mesEmAndamento)}. A
-              média e o ranking seguem em {mes ? nomeMes(mes) : 'o último mês completo'} até mais da metade {ehPrisma ? 'da rede' : 'das suas lojas'} ser auditada.
+              {rede.novidades.length} de {plural(total, 'loja', 'lojas')} já{' '}
+              {rede.novidades.length === 1 ? 'foi auditada' : 'foram auditadas'} em {nomeMes(rede.mesEmAndamento)}.{' '}
+              {ehPrisma ? 'A média, o ranking e a lista de ação seguem' : 'A média e a lista de ação seguem'} em{' '}
+              {mes ? nomeMes(mes) : 'o último mês completo'} até mais da metade {ehPrisma ? 'da rede' : 'das suas lojas'} ser auditada.
             </p>
           </div>
           <ul className="novidades-lista">
@@ -375,7 +380,9 @@ export default async function PaginaRede({
                 {consultor && redeInteira.media !== null && ` A média da rede é ${fmtNota.format(redeInteira.media)}.`}
               </>
             ) : (
-              'Nenhuma auditoria foi lançada ainda. Quando o bot ler o primeiro PDF do Drive, a nota aparece aqui.'
+              mes
+                ? `Nenhuma loja ${consultor ? `de ${consultor} ` : ''}foi auditada em ${nomeMes(mes)} ainda.`
+                : 'Nenhuma auditoria foi lançada ainda. Quando o bot ler o primeiro PDF do Drive, a nota aparece aqui.'
             )}
           </p>
 
@@ -392,7 +399,8 @@ export default async function PaginaRede({
               dominio={dominio}
               padrao={PADRAO}
               rotuloAbaixo={nAbaixo ? `${nAbaixo} abaixo do padrão` : null}
-              rotuloNoPadrao={nNoPadrao ? `${nNoPadrao} no padrão (${padraoTexto} ou mais)` : null}
+              rotuloNoPadrao={nNoPadrao ? `${nNoPadrao} no padrão` : null}
+              complemento={`(${padraoTexto} ou mais)`}
               descricao={`Distribuição das notas de ${nomeMes(mes)}: ${plural(nAbaixo, 'loja', 'lojas', 'nenhuma loja')} abaixo de ${padraoTexto} e ${nNoPadrao} no padrão. Os valores de cada loja estão na tabela do ranking.`}
             />
           )}
@@ -403,6 +411,7 @@ export default async function PaginaRede({
             <>
               <h2 id="t-acao">
                 Precisa de ação: {plural(nAbaixo, 'loja', 'lojas')} abaixo de {padraoTexto}
+                {mes && rede.mesEmAndamento && ` em ${nomeMes(mes)}`}
               </h2>
               <p className="bloco-sub">
                 {ehPrisma
@@ -433,7 +442,7 @@ export default async function PaginaRede({
               <p className="tudo-certo">
                 <Icone nome="ok" />
                 <span>
-                  {mes
+                  {mes && ranqueadas.length
                     ? `Nenhuma loja ficou abaixo de ${padraoTexto} em ${nomeMes(mes)}.`
                     : 'Ainda não há notas para comparar com o padrão.'}
                 </span>
@@ -537,7 +546,7 @@ export default async function PaginaRede({
                     {ehPrisma && <td>{l.franqueado}</td>}
                     <td className="col-consultor">{l.consultor}</td>
                     <td className="num forte">{temNota ? fmtNota.format(l.atual!.nota) : ''}</td>
-                    <td className="num">{temNota ? <Delta valor={l.variacao} /> : ''}</td>
+                    <td className="num">{temNota ? <Delta valor={l.anterior?.mes === mesAnt ? l.variacao : null} /> : ''}</td>
                     <td className="col-spark">{spark(l)}</td>
                     <td className="col-situacao">
                       <Situacao tipo={s.tipo} texto={s.texto} />

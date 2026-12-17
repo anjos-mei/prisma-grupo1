@@ -8,8 +8,8 @@ next-env.d.ts
 *.tsbuildinfo
 
 # chaves: NUNCA sobem pro GitHub
-.env
-.env*.local
+.env*
+!.env.example
 
 # bot (Python)
 __pycache__/

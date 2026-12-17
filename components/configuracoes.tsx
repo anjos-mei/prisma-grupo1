@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, useFormStatus } from 'react-dom';
 import { sair } from '@/app/login/acoes';
 import { Icone } from '@/components/icone';
 import { animarGenio, type Genio } from '@/lib/genio';
-import { temaNaTela, trocarTema } from '@/lib/tema';
+import { temaNaTela, trocandoTema, trocarTema } from '@/lib/tema';
 
 // Botão de configurações (canto inferior esquerdo; no celular, no canto da barra de cima) e o painel
 // que ele abre: quem está usando, as lojas que pode ver, o modo escuro e o botão de sair.
@@ -28,7 +28,14 @@ type Props = DadosConta & { variante: 'lateral' | 'barra' };
 // Mola com uma ultrapassagem (amortecimento 0,5, 650 ms): o "elástico" do interruptor do modo escuro.
 const MOLA =
   'linear(0, 0.059, 0.204, 0.392, 0.591, 0.774, 0.925, 1.039, 1.114, 1.153, 1.163, 1.152, 1.128, 1.097, 1.064, 1.035, 1.01, 0.992, 0.981, 0.975, 0.973, 0.975, 0.98, 0.985, 0.99, 0.995, 0.999, 1.001, 1.003, 1.004, 1.004, 1.004, 1)';
+/** iPhone com iOS até a 17.1 não conhece linear(): usa uma curva comum que também passa do fim e volta. */
+const curvaDaMola = () => (CSS.supports('transition-timing-function', MOLA) ? MOLA : 'cubic-bezier(0.34, 1.56, 0.64, 1)');
 const CURSO = 20; // quanto a bolinha anda no trilho (px)
+
+const dentro = (el: Element | null | undefined, { clientX: x, clientY: y }: PointerEvent) => {
+  const r = el?.getBoundingClientRect();
+  return Boolean(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+};
 
 const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -70,11 +77,11 @@ export function Configuracoes({ variante, ...conta }: Props) {
       const el = painel.current;
       const alvo = icone.current;
       if (!el || !alvo) return;
+      el.dataset.genio = abrir ? 'abrindo' : 'fechando';
       if (genio.current) {
         genio.current.animacoes.forEach((a) => a.reverse());
         return;
       }
-      el.dataset.genio = 'oculto';
       const g = animarGenio({ painel: el, alvo, abrir });
       genio.current = g;
       g.terminou.then(() => {
@@ -83,7 +90,7 @@ export function Configuracoes({ variante, ...conta }: Props) {
         genio.current = null;
         if (destino.current === 'aberto') {
           delete el.dataset.genio;
-          el.focus({ preventScroll: true });
+          if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
         } else {
           setAberto(false);
         }
@@ -132,17 +139,45 @@ export function Configuracoes({ variante, ...conta }: Props) {
         e.preventDefault();
         fechar(true);
       }
+      // o Tab dá a volta dentro do painel: ele fica no fim da página, e sair dele jogaria o foco para longe
+      if (e.key === 'Tab' && painel.current?.contains(document.activeElement)) {
+        const itens = [...painel.current.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)')];
+        const i = itens.indexOf(document.activeElement as HTMLElement);
+        if (e.shiftKey ? i > 0 : i < itens.length - 1) return;
+        e.preventDefault();
+        itens.at(e.shiftKey ? -1 : 0)?.focus();
+      }
     };
     const fora = (e: PointerEvent) => {
       const alvo = e.target as Node;
-      if (!painel.current?.contains(alvo) && !botao.current?.contains(alvo)) fechar();
+      if (botao.current?.contains(alvo)) return;
+      if (painel.current?.contains(alvo)) {
+        // clicou num item com o painel ainda saindo do botão: termina de abrir na hora e o clique vale
+        if (destino.current === 'aberto') genio.current?.animacoes.forEach((a) => a.finish());
+        return;
+      }
+      if (trocandoTema() && dentro(painel.current, e)) {
+        // no meio da troca de tema quem decide é a posição do toque: outro clique no interruptor desfaz a troca
+        const chave = painel.current?.querySelector<HTMLElement>('[role="switch"]');
+        if (dentro(chave, e)) chave?.click();
+        return;
+      }
+      fechar();
     };
     const foco = (e: FocusEvent) => {
       const para = e.relatedTarget as Node | null;
       if (para && !painel.current?.contains(para) && !botao.current?.contains(para)) fechar();
     };
     const reposicionar = () => {
-      if (!genio.current) posicionar();
+      // o tablet girou e este botão deu lugar ao do outro menu: fecha na hora
+      if (!botao.current?.offsetWidth) {
+        destino.current = 'fechado';
+        terminarGenio();
+        setAberto(false);
+        return;
+      }
+      genio.current?.animacoes.forEach((a) => a.finish());
+      posicionar();
     };
     document.addEventListener('keydown', tecla);
     document.addEventListener('pointerdown', fora, true);
@@ -155,7 +190,7 @@ export function Configuracoes({ variante, ...conta }: Props) {
       el?.removeEventListener('focusout', foco);
       window.removeEventListener('resize', reposicionar);
     };
-  }, [aberto, fechar, posicionar]);
+  }, [aberto, fechar, posicionar, terminarGenio]);
 
   // mudou de página (clicou numa loja): fecha na hora, sem animação
   useEffect(() => {
@@ -248,21 +283,27 @@ function PainelConta({ nome, email, papel, demo, lojas, totalLojas, rotulo }: Da
       </div>
 
       <form action={sair} className="config-grupo">
-        <button type="submit" className="config-sair">
-          <Icone nome="sair" />
-          Sair da conta
-        </button>
+        <BotaoSair />
       </form>
     </>
   );
 }
 
+function BotaoSair() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="config-sair" disabled={pending}>
+      <Icone nome="sair" />
+      {pending ? 'Saindo' : 'Sair da conta'}
+    </button>
+  );
+}
+
 /** Interruptor do modo escuro: a bolinha estica na direção em que anda e assenta com uma mola. */
 function InterruptorTema() {
-  const [escuro, setEscuro] = useState<boolean | null>(null);
+  // o painel só é montado no navegador, depois do clique: já nasce com a chave na posição certa
+  const [escuro, setEscuro] = useState(() => temaNaTela() === 'escuro');
   const bolinha = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => setEscuro(temaNaTela() === 'escuro'), []);
 
   function alternar() {
     const novo = !escuro;
@@ -274,7 +315,7 @@ function InterruptorTema() {
       if (!reduzirMovimento()) {
         // anda com a mola (passa um pouco do fim e volta) e estica no sentido do movimento
         b.style.transformOrigin = novo ? 'left center' : 'right center';
-        b.animate({ translate: novo ? ['0px 0', `${CURSO}px 0`] : [`${CURSO}px 0`, '0px 0'] }, { duration: 650, easing: MOLA });
+        b.animate({ translate: novo ? ['0px 0', `${CURSO}px 0`] : [`${CURSO}px 0`, '0px 0'] }, { duration: 650, easing: curvaDaMola() });
         b.animate(
           [
             { scale: '1 1' },
@@ -297,10 +338,9 @@ function InterruptorTema() {
     <button
       type="button"
       role="switch"
-      aria-checked={escuro ?? false}
+      aria-checked={escuro}
       className="interruptor"
       onClick={alternar}
-      disabled={escuro === null}
     >
       <span className="interruptor-texto">
         <Icone nome="lua" />

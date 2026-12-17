@@ -17,6 +17,7 @@ export function Espectro({
   padrao,
   rotuloAbaixo,
   rotuloNoPadrao,
+  complemento,
   descricao,
   consulta = '',
 }: {
@@ -27,6 +28,8 @@ export function Espectro({
   padrao: number;
   rotuloAbaixo: string | null;
   rotuloNoPadrao: string | null;
+  /** explica o corte, ao lado do rótulo da direita; sai no celular quando uma nota muito baixa empurra o corte para a direita */
+  complemento: string;
   descricao: string;
 }) {
   const router = useRouter();
@@ -83,6 +86,7 @@ export function Espectro({
           <span className="dir">
             <Icone nome="ok" className="ic-p" />
             {rotuloNoPadrao}
+            <small data-aperta={min < 4 ? '' : undefined}>{complemento}</small>
           </span>
         )}
       </div>
